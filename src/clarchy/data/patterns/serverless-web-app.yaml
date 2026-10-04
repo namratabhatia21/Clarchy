@@ -49,6 +49,22 @@ components:
     capability: monitoring
     label: Logs, metrics, alarms
     sizing: { log_ingest_gb_per_month: 5 }
+  - id: firewall
+    capability: waf
+    label: Web firewall
+    rationale: Filters bots and common web attacks, such as SQL injection and cross-site scripting, before they reach the app.
+  - id: secrets
+    capability: secrets
+    label: Credentials
+    rationale: Keeps database passwords and API keys out of code and rotates them.
+  - id: keys
+    capability: key-management
+    label: Encryption keys
+    rationale: Customer-managed keys encrypt the databases, files and backups, with rotation and a log of every use.
+  - id: audit
+    capability: audit-logging
+    label: Audit trail
+    rationale: Records who did what in the cloud account - every console change and data access - in a log nobody can edit.
   - id: repo
     capability: source-control
     label: App and infrastructure code
@@ -70,10 +86,12 @@ edges:
   - { from: users, to: dns }
   - { from: users, to: cdn, label: HTTPS }
   - { from: cdn, to: site }
-  - { from: cdn, to: api, label: /api/* }
+  - { from: cdn, to: firewall, label: /api/* }
   - { from: api, to: functions }
   - { from: functions, to: db }
   - { from: api, to: auth, label: verify token }
+  - { from: firewall, to: api }
+  - { from: functions, to: secrets }
   - { from: repo, to: build, label: push }
   - { from: build, to: deploy, label: artifact }
   - { from: deploy, to: infra-code, label: applies }
@@ -88,14 +106,18 @@ workflows:
       components: [users, cdn]
     - text: "Static site + API edge → Front-end assets: serve the site's files"
       components: [cdn, site]
-    - text: 'Static site + API edge → REST API: forward API calls'
-      components: [cdn, api]
+    - text: 'Static site + API edge → Web firewall: forward API calls'
+      components: [cdn, firewall]
+    - text: 'Web firewall → REST API: authenticate, throttle and route the call'
+      components: [firewall, api]
     - text: 'REST API → Business logic: run the function'
       components: [api, functions]
     - text: 'REST API → Sign-up and sign-in: verify the user''s sign-in token'
       components: [api, auth]
     - text: 'Business logic → App data: read and write items'
       components: [functions, db]
+    - text: 'Business logic → Credentials: fetch credentials'
+      components: [functions, secrets]
     - text: 'Every component → Logs, metrics, alarms: send logs and metrics'
       components: [logs]
   - id: delivery

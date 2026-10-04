@@ -206,8 +206,12 @@ services, icons and diagram placement in [data/mappings/](src/clarchy/data/mappi
   alternatives. What the planner assumed, and what to confirm, is listed first.
 - **AI building blocks** where the brief calls for them: agent orchestration, an LLM
   gateway, guardrails and LLM tracing.
-- **Security and records**: access governance, customer-managed keys, an audit trail,
-  backups and an archive tier for records kept for years.
+- **A security baseline in every design**, whoever drew it: a web firewall in front of
+  the public entry, a secrets manager, customer-managed encryption keys, an audit trail,
+  and logs, metrics and alarms
+  ([ADR 0017](docs/decisions/0017-a-security-baseline-in-every-design.md)).
+- **Security and records** where the brief calls for them: access governance, backups and
+  an archive tier for records kept for years.
 - **Developer tools**: cloud dev environments and AI coding assistants, priced per
   developer.
 - **Policy checks** against the EU AI Act, GDPR, the OWASP Top 10 for LLM applications,

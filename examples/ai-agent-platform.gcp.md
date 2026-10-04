@@ -26,6 +26,7 @@ Tool-using AI agents behind a chat API, with an LLM gateway for model routing an
 | Ship | Release pipeline | `cd-deploy` | Cloud Deploy | exact | Promotes each build through test and production with approvals and rollback. |
 | Serve | Web front end | `cdn` | Cloud CDN | close | _Generic: Content delivery network that caches content close to users._ |
 | Serve | HTTPS load balancer | `load-balancer` | Cloud Load Balancing (Application LB) | exact | _Generic: Distributes HTTP traffic across healthy compute instances._ |
+| Serve | Web firewall | `waf` | Google Cloud Armor | exact | Filters bots and common web attacks, such as SQL injection and cross-site scripting, before they reach the app. |
 | Run | Chat API (streaming) | `container-service` | Cloud Run | exact | Streams agent progress and answers over long-lived connections, which suits containers better than short-lived functions. |
 | Run | Agent runtime (LangGraph) | `agent-orchestration` | Vertex AI Agent Engine | close | Runs LangGraph agents that plan, call tools and checkpoint their state, so long tasks survive restarts and can pause for a human to approve. |
 | Run | Tool functions | `serverless-function` | Cloud Run functions | exact | Small functions the agent calls as tools, such as looking up a record or opening a ticket, each with least-privilege access to one system. |
@@ -49,19 +50,20 @@ Tool-using AI agents behind a chat API, with an LLM gateway for model routing an
 ### Serving a request
 
 1. Employees (browser) → Web front end: load the app through the CDN (HTTPS)
-2. Web front end → HTTPS load balancer: forward API calls
-3. HTTPS load balancer → Chat API (streaming): run the business logic
-4. Chat API (streaming) → Agent runtime (LangGraph): hand the request to the agent
-5. Chat API (streaming) → Single sign-on: verify the user's sign-in token
-6. Agent runtime (LangGraph) → LLM gateway (LiteLLM): send the prompt through the gateway
-7. Agent runtime (LangGraph) → Knowledge index: retrieve relevant passages
-8. Agent runtime (LangGraph) → Tool functions: call tools that look up or change data
-9. Agent runtime (LangGraph) → Agent state + history: save the agent's progress and the conversation
-10. Agent runtime (LangGraph) → Model and tool credentials: fetch credentials
-11. Agent runtime (LangGraph) → AI guardrails: screen the prompt and the answer
-12. LLM gateway (LiteLLM) → Models + embeddings: call the chosen model, falling back to another if it fails
-13. Every model call → LLM tracing (Langfuse): record the prompt, tool calls, tokens and cost
-14. Every component → Logs, metrics, alarms: send logs and metrics
+2. Web front end → Web firewall: forward API calls
+3. Web firewall → HTTPS load balancer: spread requests across healthy instances
+4. HTTPS load balancer → Chat API (streaming): run the business logic
+5. Chat API (streaming) → Agent runtime (LangGraph): hand the request to the agent
+6. Chat API (streaming) → Single sign-on: verify the user's sign-in token
+7. Agent runtime (LangGraph) → LLM gateway (LiteLLM): send the prompt through the gateway
+8. Agent runtime (LangGraph) → Knowledge index: retrieve relevant passages
+9. Agent runtime (LangGraph) → Tool functions: call tools that look up or change data
+10. Agent runtime (LangGraph) → Agent state + history: save the agent's progress and the conversation
+11. Agent runtime (LangGraph) → Model and tool credentials: fetch credentials
+12. Agent runtime (LangGraph) → AI guardrails: screen the prompt and the answer
+13. LLM gateway (LiteLLM) → Models + embeddings: call the chosen model, falling back to another if it fails
+14. Every model call → LLM tracing (Langfuse): record the prompt, tool calls, tokens and cost
+15. Every component → Logs, metrics, alarms: send logs and metrics
 
 ### Background processing
 
@@ -98,6 +100,7 @@ Tool-using AI agents behind a chat API, with an LLM gateway for model routing an
 - **Cloud IAM + Privileged Access Manager** (Cloud access governance): alternatives: Organization Policy; Workforce identity federation lets staff sign in with the company directory.
 - **Cloud Audit Logs** (Audit trail): alternatives: Log buckets with locked retention; Admin activity logs are free; data access logs are billed as Cloud Logging ingestion.
 - **Cloud KMS** (Encryption keys): alternatives: Cloud HSM
+- **Google Cloud Armor** (Web firewall): alternatives: Cloudflare WAF
 - **Secure Source Manager** (App and infrastructure code): alternatives: GitHub or GitLab via Developer Connect
 - **Infrastructure Manager (Terraform)** (Infrastructure as code): alternatives: Terraform or OpenTofu; A managed service that runs Terraform configurations.
 
@@ -118,14 +121,14 @@ Tool-using AI agents behind a chat API, with an LLM gateway for model routing an
 
 ## Estimated cost
 
-About **$714 a month** on demand (Iowa (us-central1) list prices as of 2026-10-01; Google Cloud pricing pages, compiled manually, approximate).
+About **$730 a month** on demand (Iowa (us-central1) list prices as of 2026-10-01; Google Cloud pricing pages, compiled manually, approximate).
 
 | Period | On demand | With commitments |
 |---|---:|---:|
-| 1 month | $714 | – |
-| 6 months | $4,286 | – |
-| 1 year | $8,575 | $7,737 |
-| 3 years | $25,769 | $21,685 |
+| 1 month | $730 | – |
+| 6 months | $4,381 | – |
+| 1 year | $8,766 | $7,928 |
+| 3 years | $26,342 | $22,258 |
 
 | Service | Per month |
 |---|---:|
@@ -137,6 +140,7 @@ About **$714 a month** on demand (Iowa (us-central1) list prices as of 2026-10-0
 | LiteLLM on Cloud Run (LLM gateway (LiteLLM)) | $57.82 |
 | Vertex AI Agent Engine (Agent runtime (LangGraph)) | $34.07 |
 | Cloud Load Balancing (Application LB) (HTTPS load balancer) | $19.51 |
+| Google Cloud Armor (Web firewall) | $15.91 |
 | Cloud KMS (Encryption keys) | $5.03 |
 | Cloud CDN (Web front end) | $3.52 |
 | Cloud Storage (Source documents) | $2.04 |

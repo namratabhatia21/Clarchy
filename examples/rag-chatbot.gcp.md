@@ -26,6 +26,7 @@ Chat assistant that answers from your own documents using retrieval-augmented ge
 | Ship | Release pipeline | `cd-deploy` | Cloud Deploy | exact | Promotes each build through test and production with approvals and rollback. |
 | Serve | Web front end | `cdn` | Cloud CDN | close | _Generic: Content delivery network that caches content close to users._ |
 | Serve | HTTPS load balancer | `load-balancer` | Cloud Load Balancing (Application LB) | exact | _Generic: Distributes HTTP traffic across healthy compute instances._ |
+| Serve | Web firewall | `waf` | Google Cloud Armor | exact | Filters bots and common web attacks, such as SQL injection and cross-site scripting, before they reach the app. |
 | Run | Chat API (streaming) | `container-service` | Cloud Run | exact | Streaming responses hold connections for many seconds, which suits containers better than short-lived functions. |
 | Run | LLM + embeddings | `llm-inference` | Vertex AI | exact | Managed models avoid hosting GPUs; pay per token. |
 | Run | Chunk + embed documents | `serverless-function` | Cloud Run functions | exact | Runs only when documents change. |
@@ -34,19 +35,24 @@ Chat assistant that answers from your own documents using retrieval-augmented ge
 | Store | Chat history | `key-value-db` | Firestore | close | _Generic: Serverless key-value / document database with single-digit ms reads._ |
 | Operate | Single sign-on | `identity` | Identity Platform | exact | _Generic: User sign-up, sign-in and tokens._ |
 | Operate | Logs, traces, cost alarms | `monitoring` | Cloud Monitoring + Cloud Logging | exact | _Generic: Metrics, logs, dashboards and alarms._ |
+| Operate | Credentials | `secrets` | Secret Manager | exact | Keeps database passwords and API keys out of code and rotates them. |
+| Operate | Encryption keys | `key-management` | Cloud KMS | exact | Customer-managed keys encrypt the databases, files and backups, with rotation and a log of every use. |
+| Operate | Audit trail | `audit-logging` | Cloud Audit Logs | exact | Records who did what in the cloud account - every console change and data access - in a log nobody can edit. |
 
 ## Workflows
 
 ### Serving a request
 
 1. Employees (browser) → Web front end: load the app through the CDN (HTTPS)
-2. Web front end → HTTPS load balancer: forward API calls
-3. HTTPS load balancer → Chat API (streaming): run the business logic
-4. Chat API (streaming) → Embeddings index: retrieve relevant passages
-5. Chat API (streaming) → LLM + embeddings: generate the answer
-6. Chat API (streaming) → Chat history: read and write items
-7. Chat API (streaming) → Single sign-on: verify the user's sign-in token
-8. Every component → Logs, traces, cost alarms: send logs and metrics
+2. Web front end → Web firewall: forward API calls
+3. Web firewall → HTTPS load balancer: spread requests across healthy instances
+4. HTTPS load balancer → Chat API (streaming): run the business logic
+5. Chat API (streaming) → Embeddings index: retrieve relevant passages
+6. Chat API (streaming) → LLM + embeddings: generate the answer
+7. Chat API (streaming) → Chat history: read and write items
+8. Chat API (streaming) → Single sign-on: verify the user's sign-in token
+9. Chat API (streaming) → Credentials: fetch credentials
+10. Every component → Logs, traces, cost alarms: send logs and metrics
 
 ### Background processing
 
@@ -66,6 +72,7 @@ Chat assistant that answers from your own documents using retrieval-augmented ge
 ## Shared services used
 
 - Chat API (streaming) → Identity Platform: verify token
+- Chat API (streaming) → Secret Manager
 
 ## Trade-offs and alternatives
 
@@ -75,6 +82,9 @@ Chat assistant that answers from your own documents using retrieval-augmented ge
 - **Vertex AI Vector Search** (Embeddings index): alternatives: AlloyDB or Cloud SQL with pgvector
 - **Firestore** (Chat history): alternatives: Bigtable; A document database with a different query and pricing model from DynamoDB; Bigtable suits very high-throughput wide-column data.
 - **Identity Platform** (Single sign-on): alternatives: Firebase Authentication
+- **Google Cloud Armor** (Web firewall): alternatives: Cloudflare WAF
+- **Cloud KMS** (Encryption keys): alternatives: Cloud HSM
+- **Cloud Audit Logs** (Audit trail): alternatives: Log buckets with locked retention; Admin activity logs are free; data access logs are billed as Cloud Logging ingestion.
 - **Secure Source Manager** (App and infrastructure code): alternatives: GitHub or GitLab via Developer Connect
 - **Infrastructure Manager (Terraform)** (Infrastructure as code): alternatives: Terraform or OpenTofu; A managed service that runs Terraform configurations.
 
@@ -92,14 +102,14 @@ Chat assistant that answers from your own documents using retrieval-augmented ge
 
 ## Estimated cost
 
-About **$223 a month** on demand (Iowa (us-central1) list prices as of 2026-10-01; Google Cloud pricing pages, compiled manually, approximate).
+About **$240 a month** on demand (Iowa (us-central1) list prices as of 2026-10-01; Google Cloud pricing pages, compiled manually, approximate).
 
 | Period | On demand | With commitments |
 |---|---:|---:|
-| 1 month | $223 | – |
-| 6 months | $1,342 | – |
-| 1 year | $2,687 | $2,452 |
-| 3 years | $8,105 | $7,398 |
+| 1 month | $240 | – |
+| 6 months | $1,440 | – |
+| 1 year | $2,883 | $2,647 |
+| 3 years | $8,692 | $7,985 |
 
 | Service | Per month |
 |---|---:|
@@ -107,11 +117,15 @@ About **$223 a month** on demand (Iowa (us-central1) list prices as of 2026-10-0
 | Vertex AI Vector Search (Embeddings index) | $68.47 |
 | Cloud Load Balancing (Application LB) (HTTPS load balancer) | $18.88 |
 | Vertex AI (LLM + embeddings) | $13.02 |
+| Google Cloud Armor (Web firewall) | $12.96 |
 | Firestore (Chat history) | $2.85 |
+| Cloud KMS (Encryption keys) | $2.67 |
 | Cloud CDN (Web front end) | $2.05 |
 | Cloud Storage (Source documents) | $1.04 |
 | Cloud Monitoring + Cloud Logging (Logs, traces, cost alarms) | $1.00 |
+| Cloud Audit Logs (Audit trail) | $0.59 |
 | Artifact Registry (Container images) | $0.45 |
+| Secret Manager (Credentials) | $0.09 |
 | Cloud Run functions (Chunk + embed documents) | $0.00 |
 | Identity Platform (Single sign-on) | $0.00 |
 | Cloud Build (Build and test) | $0.00 |

@@ -26,11 +26,15 @@ Single-page app with a serverless API, for spiky or low traffic where paying per
 | Serve | Domain | `dns` | Amazon Route 53 | exact | Managed DNS with health checks; also issues the custom domain for the CDN. |
 | Serve | Static site + API edge | `cdn` | Amazon CloudFront | exact | Serves the static front end from edge locations and keeps egress cheaper than serving from origin. |
 | Serve | REST API | `api-gateway` | Amazon API Gateway | exact | Auth, throttling and routing without running a server; pay per request. |
+| Serve | Web firewall | `waf` | AWS WAF | exact | Filters bots and common web attacks, such as SQL injection and cross-site scripting, before they reach the app. |
 | Run | Business logic | `serverless-function` | AWS Lambda | exact | Spiky traffic and scale-to-zero make per-invocation billing cheaper than always-on containers. |
 | Store | Front-end assets | `object-storage` | Amazon S3 | exact | Static files need no servers; the CDN reads them privately. |
 | Store | App data | `key-value-db` | Amazon DynamoDB | exact | Access patterns are simple key lookups; on-demand capacity scales with traffic and has no idle cost. |
 | Operate | Sign-up and sign-in | `identity` | Amazon Cognito | exact | Managed user pool avoids building password storage and token handling yourself. |
 | Operate | Logs, metrics, alarms | `monitoring` | Amazon CloudWatch | exact | _Generic: Metrics, logs, dashboards and alarms._ |
+| Operate | Credentials | `secrets` | AWS Secrets Manager | exact | Keeps database passwords and API keys out of code and rotates them. |
+| Operate | Encryption keys | `key-management` | AWS KMS | exact | Customer-managed keys encrypt the databases, files and backups, with rotation and a log of every use. |
+| Operate | Audit trail | `audit-logging` | AWS CloudTrail | exact | Records who did what in the cloud account - every console change and data access - in a log nobody can edit. |
 
 ## Workflows
 
@@ -39,11 +43,13 @@ Single-page app with a serverless API, for spiky or low traffic where paying per
 1. Users (browser) → Domain: look up the app's address
 2. Users (browser) → Static site + API edge: load the app through the CDN (HTTPS)
 3. Static site + API edge → Front-end assets: serve the site's files
-4. Static site + API edge → REST API: forward API calls
-5. REST API → Business logic: run the function
-6. REST API → Sign-up and sign-in: verify the user's sign-in token
-7. Business logic → App data: read and write items
-8. Every component → Logs, metrics, alarms: send logs and metrics
+4. Static site + API edge → Web firewall: forward API calls
+5. Web firewall → REST API: authenticate, throttle and route the call
+6. REST API → Business logic: run the function
+7. REST API → Sign-up and sign-in: verify the user's sign-in token
+8. Business logic → App data: read and write items
+9. Business logic → Credentials: fetch credentials
+10. Every component → Logs, metrics, alarms: send logs and metrics
 
 ### Shipping a change
 
@@ -56,11 +62,15 @@ Single-page app with a serverless API, for spiky or low traffic where paying per
 ## Shared services used
 
 - REST API → Amazon Cognito: verify token
+- Business logic → AWS Secrets Manager
 
 ## Trade-offs and alternatives
 
 - **Amazon Route 53** (Domain): alternatives: Cloudflare DNS
 - **Amazon CloudFront** (Static site + API edge): alternatives: Cloudflare
+- **AWS WAF** (Web firewall): alternatives: Cloudflare WAF
+- **AWS KMS** (Encryption keys): alternatives: AWS CloudHSM
+- **AWS CloudTrail** (Audit trail): alternatives: CloudTrail Lake; Management events of one trail are free; data events (object reads, function calls, model invocations) are billed per event.
 - **GitHub or GitLab via AWS CodeConnections** (App and infrastructure code): alternatives: AWS CodeCommit; Most teams host code on GitHub or GitLab and connect it to AWS pipelines with CodeConnections. Check AWS CodeCommit's current availability before choosing it.
 - **AWS CodeBuild** (Build and test): alternatives: GitHub Actions
 - **AWS CodePipeline** (Release pipeline): alternatives: AWS CodeDeploy, GitHub Actions
@@ -78,20 +88,24 @@ Single-page app with a serverless API, for spiky or low traffic where paying per
 
 ## Estimated cost
 
-About **$83.56 a month** on demand (US East (N. Virginia) list prices as of 2026-10-03; AWS Price List API).
+About **$135 a month** on demand (US East (N. Virginia) list prices as of 2026-10-03; AWS Price List API).
 
 | Period | On demand | With commitments |
 |---|---:|---:|
-| 1 month | $83.56 | – |
-| 6 months | $502 | – |
-| 1 year | $1,006 | – |
-| 3 years | $3,037 | – |
+| 1 month | $135 | – |
+| 6 months | $809 | – |
+| 1 year | $1,621 | – |
+| 3 years | $4,881 | – |
 
 | Service | Per month |
 |---|---:|
 | Amazon Cognito (Sign-up and sign-in) | $55.00 |
+| AWS WAF (Web firewall) | $24.19 |
+| AWS KMS (Encryption keys) | $19.13 |
 | Amazon CloudFront (Static site + API edge) | $13.50 |
 | Amazon API Gateway (REST API) | $10.50 |
+| AWS CloudTrail (Audit trail) | $4.73 |
+| AWS Secrets Manager (Credentials) | $3.18 |
 | Amazon DynamoDB (App data) | $1.38 |
 | AWS CodeBuild (Build and test) | $1.00 |
 | AWS CodePipeline (Release pipeline) | $1.00 |

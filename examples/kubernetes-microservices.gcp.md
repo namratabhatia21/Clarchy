@@ -42,6 +42,8 @@ Containerised microservices on a managed Kubernetes cluster, with queue-driven w
 | Operate | Customer accounts | `identity` | Identity Platform | exact | _Generic: User sign-up, sign-in and tokens._ |
 | Operate | Service credentials | `secrets` | Secret Manager | exact | _Generic: Stores and rotates credentials._ |
 | Operate | Logs, metrics, traces | `monitoring` | Cloud Monitoring + Cloud Logging | exact | _Generic: Metrics, logs, dashboards and alarms._ |
+| Operate | Encryption keys | `key-management` | Cloud KMS | exact | Customer-managed keys encrypt the databases, files and backups, with rotation and a log of every use. |
+| Operate | Audit trail | `audit-logging` | Cloud Audit Logs | exact | Records who did what in the cloud account - every console change and data access - in a log nobody can edit. |
 
 ## Workflows
 
@@ -89,6 +91,8 @@ Containerised microservices on a managed Kubernetes cluster, with queue-driven w
 - **Google Kubernetes Engine (GKE)** (Order workers): alternatives: GKE Autopilot
 - **Cloud SQL for PostgreSQL** (Orders and catalogue): alternatives: AlloyDB for PostgreSQL
 - **Identity Platform** (Customer accounts): alternatives: Firebase Authentication
+- **Cloud KMS** (Encryption keys): alternatives: Cloud HSM
+- **Cloud Audit Logs** (Audit trail): alternatives: Log buckets with locked retention; Admin activity logs are free; data access logs are billed as Cloud Logging ingestion.
 - **Secure Source Manager** (App and infrastructure code): alternatives: GitHub or GitLab via Developer Connect
 - **Infrastructure Manager (Terraform)** (Infrastructure as code): alternatives: Terraform or OpenTofu; A managed service that runs Terraform configurations.
 - **KEDA on GKE** (Scale on backlog): KEDA is an open-source add-on you install on GKE. Cloud Run already scales on requests and events without it.
@@ -109,14 +113,14 @@ Containerised microservices on a managed Kubernetes cluster, with queue-driven w
 
 ## Estimated cost
 
-About **$2,000 a month** on demand (Iowa (us-central1) list prices as of 2026-10-01; Google Cloud pricing pages, compiled manually, approximate).
+About **$2,236 a month** on demand (Iowa (us-central1) list prices as of 2026-10-01; Google Cloud pricing pages, compiled manually, approximate).
 
 | Period | On demand | With commitments |
 |---|---:|---:|
-| 1 month | $2,000 | – |
-| 6 months | $12,005 | – |
-| 1 year | $24,027 | $21,984 |
-| 3 years | $72,298 | $61,235 |
+| 1 month | $2,236 | – |
+| 6 months | $13,426 | – |
+| 1 year | $26,869 | $24,825 |
+| 3 years | $80,823 | $69,761 |
 
 | Service | Per month |
 |---|---:|
@@ -124,9 +128,11 @@ About **$2,000 a month** on demand (Iowa (us-central1) list prices as of 2026-10
 | Cloud SQL for PostgreSQL (Orders and catalogue) | $304 |
 | Memorystore (Redis / Valkey) (Sessions and hot catalogue) | $237 |
 | Google Cloud Armor (Web firewall) | $235 |
+| Cloud KMS (Encryption keys) | $190 |
 | Google Kubernetes Engine (GKE) (API microservices) | $171 |
 | Google Kubernetes Engine (GKE) (Order workers) | $97.82 |
 | Cloud Load Balancing (Application LB) (Cluster ingress) | $68.71 |
+| Cloud Audit Logs (Audit trail) | $47.30 |
 | Cloud Monitoring + Cloud Logging (Logs, metrics, traces) | $36.00 |
 | Cloud Storage (Product images) | $10.22 |
 | Secret Manager (Service credentials) | $9.43 |

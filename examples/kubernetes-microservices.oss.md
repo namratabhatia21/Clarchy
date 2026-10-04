@@ -42,6 +42,8 @@ Containerised microservices on a managed Kubernetes cluster, with queue-driven w
 | Operate | Customer accounts | `identity` | Keycloak | exact | _Generic: User sign-up, sign-in and tokens._ |
 | Operate | Service credentials | `secrets` | OpenBao | exact | _Generic: Stores and rotates credentials._ |
 | Operate | Logs, metrics, traces | `monitoring` | Prometheus + Grafana | close | _Generic: Metrics, logs, dashboards and alarms._ |
+| Operate | Encryption keys | `key-management` | OpenBao Transit | close | Customer-managed keys encrypt the databases, files and backups, with rotation and a log of every use. |
+| Operate | Audit trail | `audit-logging` | Wazuh | close | Records who did what in the cloud account - every console change and data access - in a log nobody can edit. |
 
 ## Workflows
 
@@ -93,6 +95,8 @@ Containerised microservices on a managed Kubernetes cluster, with queue-driven w
 - **Ceph Object Gateway** (Product images): alternatives: SeaweedFS, Garage, MinIO; S3-compatible API, but you operate durability, replication, capacity and upgrades.
 - **OpenBao** (Service credentials): alternatives: HashiCorp Vault
 - **Prometheus + Grafana** (Logs, metrics, traces): alternatives: OpenTelemetry Collector, Grafana Loki; You store and retain metrics and logs yourself.
+- **OpenBao Transit** (Encryption keys): alternatives: HashiCorp Vault Transit; Keys live in a cluster you run, unseal and back up yourself.
+- **Wazuh** (Audit trail): alternatives: Falco, OpenSearch audit logs; You decide what to collect and protect the log store from tampering yourself.
 - **GitLab Community Edition** (App and infrastructure code): alternatives: Forgejo, Gitea; You run, back up and upgrade the Git server yourself.
 - **Jenkins** (Build and test): alternatives: Tekton, GitLab CI/CD, Woodpecker CI; Build agents and plugins are yours to operate.
 - **Argo CD** (GitOps release): alternatives: Flux; GitOps deployment to Kubernetes from the Git repository.

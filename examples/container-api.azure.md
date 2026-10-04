@@ -33,6 +33,8 @@ Always-on containerised web API with a relational database and cache, for steady
 | Store | Uploads | `object-storage` | Azure Blob Storage | exact | _Generic: Durable storage for files and blobs._ |
 | Operate | DB credentials | `secrets` | Azure Key Vault | exact | Rotated credentials instead of passwords in environment files. |
 | Operate | Logs, metrics, alarms | `monitoring` | Azure Monitor + Application Insights | exact | _Generic: Metrics, logs, dashboards and alarms._ |
+| Operate | Encryption keys | `key-management` | Azure Key Vault (keys) | exact | Customer-managed keys encrypt the databases, files and backups, with rotation and a log of every use. |
+| Operate | Audit trail | `audit-logging` | Azure Monitor activity log + Log Analytics | exact | Records who did what in the cloud account - every console change and data access - in a log nobody can edit. |
 
 ## Workflows
 
@@ -67,6 +69,8 @@ Always-on containerised web API with a relational database and cache, for steady
 - **Azure Web Application Firewall** (Web firewall): alternatives: Cloudflare WAF; Runs on Azure Front Door or Application Gateway rather than as a separate service.
 - **Azure Container Apps** (API containers): alternatives: Azure Kubernetes Service
 - **Azure Managed Redis** (Session + query cache): alternatives: Azure Cache for Redis
+- **Azure Key Vault (keys)** (Encryption keys): alternatives: Azure Managed HSM
+- **Azure Monitor activity log + Log Analytics** (Audit trail): alternatives: Microsoft Sentinel; The activity log is kept 90 days for free; longer retention goes to a Log Analytics workspace or storage.
 - **Azure Repos** (App and infrastructure code): alternatives: GitHub
 - **Azure Pipelines** (Build and test): alternatives: GitHub Actions
 - **Azure Pipelines (release stages)** (Release pipeline): alternatives: GitHub Actions environments; The same Azure Pipelines definition usually builds and deploys.
@@ -85,21 +89,23 @@ Always-on containerised web API with a relational database and cache, for steady
 
 ## Estimated cost
 
-About **$934 a month** on demand (North Europe list prices as of 2026-10-03; Azure Retail Prices API).
+About **$1,074 a month** on demand (North Europe list prices as of 2026-10-03; Azure Retail Prices API).
 
 | Period | On demand | With commitments |
 |---|---:|---:|
-| 1 month | $934 | – |
-| 6 months | $5,609 | – |
-| 1 year | $11,231 | $9,412 |
-| 3 years | $33,835 | $26,132 |
+| 1 month | $1,074 | – |
+| 6 months | $6,450 | – |
+| 1 year | $12,912 | $11,093 |
+| 3 years | $38,878 | $31,176 |
 
 | Service | Per month |
 |---|---:|
 | Azure Database for PostgreSQL (Flexible Server) (PostgreSQL) | $340 |
 | Azure Container Apps (API containers) | $237 |
 | Azure Application Gateway (HTTPS load balancer) | $181 |
+| Azure Monitor activity log + Log Analytics (Audit trail) | $78.34 |
 | Azure Monitor + Application Insights (Logs, metrics, alarms) | $70.00 |
+| Azure Key Vault (keys) (Encryption keys) | $61.76 |
 | Azure Managed Redis (Session + query cache) | $51.10 |
 | Azure Web Application Firewall (Web firewall) | $40.00 |
 | Azure Blob Storage (Uploads) | $6.73 |

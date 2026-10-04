@@ -51,6 +51,22 @@ components:
     capability: monitoring
     label: Logs, metrics, alarms
     sizing: { log_ingest_gb_per_month: 20 }
+  - id: firewall
+    capability: waf
+    label: Web firewall
+    rationale: Filters bots and common web attacks, such as SQL injection and cross-site scripting, before they reach the app.
+  - id: secrets
+    capability: secrets
+    label: Credentials
+    rationale: Keeps database passwords and API keys out of code and rotates them.
+  - id: keys
+    capability: key-management
+    label: Encryption keys
+    rationale: Customer-managed keys encrypt the databases, files and backups, with rotation and a log of every use.
+  - id: audit
+    capability: audit-logging
+    label: Audit trail
+    rationale: Records who did what in the cloud account - every console change and data access - in a log nobody can edit.
   - id: repo
     capability: source-control
     label: App and infrastructure code
@@ -69,7 +85,7 @@ components:
     label: Infrastructure as code
     rationale: Creates and updates the cloud resources from versioned templates, so every environment is reproducible.
 edges:
-  - { from: producers, to: api }
+  - { from: producers, to: firewall, label: HTTPS }
   - { from: api, to: ingest }
   - { from: ingest, to: raw, label: store }
   - { from: ingest, to: queue }
@@ -78,6 +94,8 @@ edges:
   - { from: workers, to: raw }
   - { from: workers, to: state }
   - { from: workers, to: events, label: job done }
+  - { from: firewall, to: api }
+  - { from: ingest, to: secrets }
   - { from: repo, to: build, label: push }
   - { from: build, to: deploy, label: artifact }
   - { from: deploy, to: infra-code, label: applies }
@@ -86,14 +104,18 @@ workflows:
     name: Serving a request
     kind: request
     steps:
-    - text: 'Apps and partners → Ingest API: authenticate, throttle and route the call'
-      components: [producers, api]
+    - text: 'Apps and partners → Web firewall: filter malicious traffic (HTTPS)'
+      components: [producers, firewall]
+    - text: 'Web firewall → Ingest API: authenticate, throttle and route the call'
+      components: [firewall, api]
     - text: 'Ingest API → Validate + enqueue: run the function'
       components: [api, ingest]
     - text: 'Validate + enqueue → Raw + processed files: store the upload'
       components: [ingest, raw]
     - text: 'Validate + enqueue → Job queue: queue the job'
       components: [ingest, queue]
+    - text: 'Validate + enqueue → Credentials: fetch credentials'
+      components: [ingest, secrets]
     - text: 'Every component → Logs, metrics, alarms: send logs and metrics'
       components: [logs]
   - id: background

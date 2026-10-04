@@ -39,7 +39,7 @@ def test_recorded_runs_replay_the_whole_pipeline():
     for sample_id in SAMPLE_IDS:
         events = data["runs"][sample_id]["events"]
         done = [e["stage"] for e in events if e["type"] == "stage" and e["status"] == "done"]
-        assert done == ["read", "understand", "design", "toolchain", "workflows", "map"]
+        assert done == ["read", "understand", "design", "security", "toolchain", "workflows", "map"]
         result = events[-1]
         assert result["type"] == "result" and result["mode"] == "rules"
         # The front end finds the rendered design by the exact spec text of the run.

@@ -39,6 +39,18 @@ components:
     capability: monitoring
     label: Pipeline monitoring
     sizing: { log_ingest_gb_per_month: 10 }
+  - id: firewall
+    capability: waf
+    label: Web firewall
+    rationale: Filters bots and common web attacks, such as SQL injection and cross-site scripting, before they reach the app.
+  - id: keys
+    capability: key-management
+    label: Encryption keys
+    rationale: Customer-managed keys encrypt the databases, files and backups, with rotation and a log of every use.
+  - id: audit
+    capability: audit-logging
+    label: Audit trail
+    rationale: Records who did what in the cloud account - every console change and data access - in a log nobody can edit.
   - id: repo
     capability: source-control
     label: App and infrastructure code
@@ -57,11 +69,12 @@ components:
     label: Infrastructure as code
     rationale: Creates and updates the cloud resources from versioned templates, so every environment is reproducible.
 edges:
-  - { from: apps, to: collector, label: events }
+  - { from: apps, to: firewall, label: events }
   - { from: collector, to: stream }
   - { from: stream, to: lake, label: raw }
   - { from: etl, to: lake, label: read + write }
   - { from: lake, to: warehouse, label: load }
+  - { from: firewall, to: collector }
   - { from: repo, to: build, label: push }
   - { from: build, to: deploy, label: artifact }
   - { from: deploy, to: infra-code, label: applies }
@@ -70,8 +83,10 @@ workflows:
     name: Serving a request
     kind: request
     steps:
-    - text: 'Product apps → Event collector: send events'
-      components: [apps, collector]
+    - text: 'Product apps → Web firewall: send events'
+      components: [apps, firewall]
+    - text: 'Web firewall → Event collector: authenticate, throttle and route the call'
+      components: [firewall, collector]
     - text: 'Event collector → Event stream: append to the event stream'
       components: [collector, stream]
     - text: 'Every component → Pipeline monitoring: send logs and metrics'

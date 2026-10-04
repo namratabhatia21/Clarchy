@@ -7,23 +7,25 @@ const Plan = (() => {
   const { $, el, fill, api } = CA;
   const DRAFT_KEY = "clarchy.plan-draft";
   const HF_KEY = "clarchy.hf";
-  const STAGE_ORDER = ["read", "understand", "design", "toolchain", "workflows", "map"];
+  const STAGE_ORDER = ["read", "understand", "design", "security", "toolchain", "workflows", "map"];
   const STAGE_TITLES = {
     read: "Read the requirements",
     understand: "Understand what's needed",
     design: "Design the architecture",
+    security: "Add the security baseline",
     toolchain: "Add build and deploy",
     workflows: "Describe the workflows",
     map: "Map to every cloud",
   };
   const STAGE_SHORT = {
-    read: "Read", understand: "Understand", design: "Design",
+    read: "Read", understand: "Understand", design: "Design", security: "Security",
     toolchain: "Build & deploy", workflows: "Workflows", map: "Every cloud",
   };
   const STAGE_DOING = {
     read: "Reading the requirements…",
     understand: "Understanding what's needed…",
     design: "Designing the architecture…",
+    security: "Adding the security baseline…",
     toolchain: "Adding build and deploy…",
     workflows: "Describing the workflows…",
     map: "Mapping to every cloud…",

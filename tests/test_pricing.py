@@ -324,3 +324,8 @@ def test_live_lookup_searches_one_service(monkeypatch):
     assert aws_prices.lookup("AmazonS3", "glacier") == []
     with pytest.raises(ValueError, match="no prices for region"):
         aws_prices.lookup("AmazonS3", "", region="mars-1")
+
+
+def test_every_usage_rule_is_for_a_known_capability():
+    """A typo in pricing.USAGE would silently bill that capability by the hour only."""
+    assert set(pricing.USAGE) <= set(catalog.capabilities())

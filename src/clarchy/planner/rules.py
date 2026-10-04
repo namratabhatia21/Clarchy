@@ -494,29 +494,62 @@ def _phrases(need: str, words: list[str]) -> list[str]:
     return out
 
 
-def _assemble(plan: RulesPlan) -> None:
-    need, req = plan.needs, plan.requirements
+@dataclass
+class _Draft:
+    """The design while the rules build it: what was read, and what has been added so far."""
 
-    def say(key: str, default: str, limit: int = 2) -> str:
-        phrases = _phrases(key, plan.words.get(key, []))
+    plan: RulesPlan
+    comps: list[Component] = field(default_factory=list)
+    edges: list[Edge] = field(default_factory=list)
+    compute: str = ""  # the app's capability, chosen first
+    why: str = ""  # and the reason, for the app's rationale
+    front: str = "users"  # the last hop in front of the API
+    stores: list[str] = field(default_factory=list)  # the app's data stores
+
+    def __post_init__(self) -> None:
+        self.need, self.req = self.plan.needs, self.plan.requirements
+        self.users = self.req.users or 10_000
+        self.peak = self.req.peak_rps
+        self.requests_month = int(self.peak * 86400 * 30 * 0.3) if self.peak else self.users * 600
+        self.ha = float(self.req.availability_target) >= 99.9
+
+    def say(self, key: str, default: str, limit: int = 2) -> str:
+        phrases = _phrases(key, self.plan.words.get(key, []))
         return _list(phrases, limit) if phrases else default
 
-    users = req.users or 10_000
-    peak = req.peak_rps
-    requests_month = int(peak * 86400 * 30 * 0.3) if peak else users * 600
-    ha = float(req.availability_target) >= 99.9
-    comps: list[Component] = []
-    edges: list[Edge] = []
-
-    def add(**kwargs) -> Component:
+    def add(self, **kwargs) -> Component:
         comp = Component(**kwargs)
-        comps.append(comp)
+        self.comps.append(comp)
         return comp
 
-    def link(a: str, b: str, label: str | None = None) -> None:
-        edges.append(Edge(source=a, target=b, label=label))
+    def link(self, a: str, b: str, label: str | None = None) -> None:
+        self.edges.append(Edge(source=a, target=b, label=label))
 
-    # Compute model.
+
+def _assemble(plan: RulesPlan) -> None:
+    """Designs the runtime from what was read, one concern at a time, in this order."""
+    d = _Draft(plan)
+    _choose_compute(d)
+    _add_clients(d)
+    _add_edge(d)
+    _add_entry_and_app(d)
+    _add_identity(d)
+    _add_data_stores(d)
+    _add_ai(d)
+    _add_background_work(d)
+    _add_data_platform(d)
+    _add_security_and_records(d)
+    _add_developer_tools(d)
+    _add_monitoring(d)
+    plan.components, plan.edges = d.comps, d.edges
+
+
+def _choose_compute(d: _Draft) -> None:
+    """Kubernetes, containers or functions, and why."""
+    plan = d.plan
+    need = d.need
+    users = d.users
+    say = d.say
     if "kubernetes" in need:
         compute = "kubernetes"
         plan.decisions.append("Kubernetes, because you asked for it")
@@ -544,7 +577,13 @@ def _assemble(plan: RulesPlan) -> None:
         plan.decisions.append(f"containers, because {users:,} users means steady traffic")
         why = "Steady, high traffic is cheaper on always-on containers than per-request functions."
 
-    # Who uses it.
+    d.compute, d.why = compute, why
+
+
+def _add_clients(d: _Draft) -> None:
+    """Who uses it."""
+    need = d.need
+    add = d.add
     if "devices" in need:
         client_label = "Devices and dashboard users" if "web" in need else "Devices"
     elif "web" in need and "mobile" in need:
@@ -557,6 +596,15 @@ def _assemble(plan: RulesPlan) -> None:
         client_label = "API clients"
     add(id="users", capability="client", label=client_label)
 
+
+def _add_edge(d: _Draft) -> None:
+    """Domain, CDN, front-end assets and web firewall, in front of the API."""
+    need = d.need
+    req = d.req
+    users = d.users
+    requests_month = d.requests_month
+    add = d.add
+    link = d.link
     public_web = any(n in need for n in ("web", "mobile", "api", "auth", "devices"))
     if public_web:
         add(
@@ -566,7 +614,7 @@ def _assemble(plan: RulesPlan) -> None:
             rationale="Points your domain at the app and routes around unhealthy endpoints.",
         )
         link("users", "dns")
-    front = "users"
+    front = d.front
     if "web" in need or ("files" in need and "global" in need):
         add(
             id="cdn",
@@ -602,6 +650,20 @@ def _assemble(plan: RulesPlan) -> None:
         link(front, "firewall", "HTTPS" if front == "users" else "/api/*")
         front = "firewall"
 
+    d.front = front
+
+
+def _add_entry_and_app(d: _Draft) -> None:
+    """The API's front door and the app behind it."""
+    need = d.need
+    users = d.users
+    peak = d.peak
+    requests_month = d.requests_month
+    compute = d.compute
+    why = d.why
+    front = d.front
+    add = d.add
+    link = d.link
     if compute == "serverless-function":
         add(
             id="api",
@@ -645,6 +707,13 @@ def _assemble(plan: RulesPlan) -> None:
     )
     link("api", "app")
 
+
+def _add_identity(d: _Draft) -> None:
+    """Sign-up and sign-in."""
+    need = d.need
+    users = d.users
+    add = d.add
+    link = d.link
     if "auth" in need:
         add(
             id="auth",
@@ -656,6 +725,18 @@ def _assemble(plan: RulesPlan) -> None:
         )
         link("app", "auth", "verify token")
 
+
+def _add_data_stores(d: _Draft) -> None:
+    """Database, key-value store, cache and file storage."""
+    plan = d.plan
+    need = d.need
+    req = d.req
+    users = d.users
+    ha = d.ha
+    compute = d.compute
+    say = d.say
+    add = d.add
+    link = d.link
     stores: list[str] = []
     if "relational" in need:
         add(
@@ -726,6 +807,16 @@ def _assemble(plan: RulesPlan) -> None:
     for store in stores:
         link("app", store)
 
+    d.stores = stores
+
+
+def _add_ai(d: _Draft) -> None:
+    """Models, agents, gateway, tracing and document search."""
+    plan = d.plan
+    need = d.need
+    say = d.say
+    add = d.add
+    link = d.link
     if "llm" in need:
         add(
             id="llm",
@@ -806,6 +897,16 @@ def _assemble(plan: RulesPlan) -> None:
             link("indexer", "llm", "embed")
             link("indexer", "knowledge", "index")
 
+
+def _add_background_work(d: _Draft) -> None:
+    """Queues, workflows, workers and domain events."""
+    need = d.need
+    requests_month = d.requests_month
+    compute = d.compute
+    stores = d.stores
+    say = d.say
+    add = d.add
+    link = d.link
     has_workers = "jobs" in need or "workflow" in need
     if "jobs" in need:
         add(
@@ -851,6 +952,14 @@ def _assemble(plan: RulesPlan) -> None:
         )
         link("workers" if has_workers else "app", "events", "publish")
 
+
+def _add_data_platform(d: _Draft) -> None:
+    """Streams, data lake, transforms and warehouse."""
+    need = d.need
+    req = d.req
+    say = d.say
+    add = d.add
+    link = d.link
     if "stream" in need or "analytics" in need:
         if "stream" in need:
             add(
@@ -889,6 +998,16 @@ def _assemble(plan: RulesPlan) -> None:
             )
             link("lake", "warehouse", "load")
 
+
+def _add_security_and_records(d: _Draft) -> None:
+    """Secrets, guardrails, access, audit, keys, backups and archive."""
+    plan = d.plan
+    need = d.need
+    req = d.req
+    ha = d.ha
+    comps = d.comps
+    add = d.add
+    link = d.link
     if "relational" in need or "secrets_hint" in need:
         add(
             id="secrets",
@@ -971,6 +1090,12 @@ def _assemble(plan: RulesPlan) -> None:
         records = [c.id for c in comps if c.capability == "object-storage" and c.id != "site"]
         for store in [*data_stores, *records][:2]:
             link(store, "archive", "age out")
+
+
+def _add_developer_tools(d: _Draft) -> None:
+    """AI coding assistant and dev environments."""
+    need = d.need
+    add = d.add
     # Assistant first, so the build lane reads assistant → environment → repository.
     if "coding_ai" in need:
         add(
@@ -990,6 +1115,12 @@ def _assemble(plan: RulesPlan) -> None:
             "the same tools as everyone else.",
             evidence=need["devenv"][:1],
         )
+
+
+def _add_monitoring(d: _Draft) -> None:
+    """Logs, metrics and alarms, always."""
+    users = d.users
+    add = d.add
     add(
         id="logs",
         capability="monitoring",
@@ -997,7 +1128,6 @@ def _assemble(plan: RulesPlan) -> None:
         rationale="Central logs, metrics and alarms so problems show up before users report them.",
         sizing={"log_ingest_gb_per_month": max(5, users // 5_000)},
     )
-    plan.components, plan.edges = comps, edges
 
 
 def build_spec(plan: RulesPlan, source: str | None = None) -> ArchitectureSpec:

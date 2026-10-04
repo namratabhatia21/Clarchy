@@ -110,8 +110,12 @@ def cmd_serve(args: argparse.Namespace) -> int:
 
 
 def cmd_export_site(args: argparse.Namespace) -> int:
-    from clarchy.export import PYODIDE_BASE, export_site
+    from clarchy.export import PYODIDE_BASE, export_coming_soon, export_site
 
+    if args.coming_soon:
+        path = export_coming_soon(args.output)
+        print(f"wrote the Coming soon page to {path.parent}", file=sys.stderr)
+        return 0
     path = export_site(
         args.output,
         fragment=args.fragment,
@@ -283,6 +287,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument(
         "--pyodide-base", metavar="URL", help="where to load Pyodide from (default: its CDN)"
+    )
+    p.add_argument(
+        "--coming-soon",
+        action="store_true",
+        help="write only a Coming soon page (what clarchy.com shows while the site is paused)",
     )
     p.set_defaults(func=cmd_export_site)
 

@@ -283,6 +283,12 @@ config's empty `previews` block). The `Pages` workflow can also deploy it when r
 with the repository secrets `CLOUDFLARE_API_TOKEN` (permission *Workers Scripts: Edit*) and
 `CLOUDFLARE_ACCOUNT_ID`, and publishes a copy to GitHub Pages when that is turned on.
 
+To pause clarchy.com without removing anything from the repository, set the build variable
+`CLARCHY_COMING_SOON=1` on the Worker's production build (Settings → Build → build
+variables): `make site` then writes only a Coming soon page, served at every address.
+Previews of other branches keep building the full site. Delete the variable and redeploy to
+bring the site back.
+
 The `Space` workflow mirrors the site to the Hugging Face Space `bhatianamrata/clarchy`,
 a static Space. It builds the site as one page
 (`clarchy export-site --single-file`, which needs no server-side addresses) and publishes

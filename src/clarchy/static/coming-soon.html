@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clarchy · Coming soon</title>
+  <meta name="description" content="Clarchy turns your requirements into a sized cloud architecture for AWS, Azure, Google Cloud or open source, priced on the three clouds. Coming soon; the code is open source on GitHub.">
+  <meta name="theme-color" content="#b83c0c">
+  <link rel="canonical" href="https://clarchy.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Clarchy">
+  <meta property="og:title" content="Clarchy · Coming soon">
+  <meta property="og:description" content="Cloud architecture drawings from your requirements. Coming soon.">
+  <meta property="og:url" content="https://clarchy.com/">
+  <meta property="og:image" content="https://clarchy.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Clarchy: a cloud architecture drawing with its monthly cost">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    /* The page shown on clarchy.com while the site is paused (make site with
+       CLARCHY_COMING_SOON=1). The hero's colours: cream on this orange is 5.1:1. */
+    @font-face { font-family: "Archivo"; src: url("/fonts/archivo.woff2") format("woff2"); font-weight: 700; font-stretch: 62% 87.5%; font-display: swap; }
+    @font-face { font-family: "IBM Plex Sans"; src: url("/fonts/ibm-plex-sans-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "IBM Plex Sans"; src: url("/fonts/ibm-plex-sans-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+    @font-face { font-family: "IBM Plex Mono"; src: url("/fonts/ibm-plex-mono-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+    :root { --orange: #b83c0c; --navy: #0a1f3d; --cream: #f7f1e6;
+      --display: "Archivo", "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+      --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      min-height: 100svh; display: flex; flex-direction: column; background: var(--orange); color: var(--cream);
+      font: 400 17px/1.5 var(--body); -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-underline-offset: 3px; }
+    :focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .wrap { width: 100%; max-width: calc(1240px + 2 * var(--gutter)); margin: 0 auto; padding-inline: var(--gutter); --gutter: clamp(16px, 6vw, 96px); }
+    header { padding-block: 18px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; }
+    .logo { width: 30px; height: 30px; color: var(--cream); }
+    .logo .arch { stroke: var(--navy); }
+    .brand-name { font: 700 20px/1 var(--display); font-stretch: 75%; text-transform: uppercase; letter-spacing: .16em; }
+    main { flex: 1; display: flex; align-items: center; padding-block: clamp(32px, 8svh, 96px); }
+    .eyebrow { margin: 0 0 18px; font: 500 13px/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+    h1 { margin: 0; font: 700 clamp(3.5rem, 13vw, 9rem)/.84 var(--display); font-stretch: 62%; text-transform: uppercase; letter-spacing: -.005em; }
+    .lead { margin: 24px 0 0; max-width: 36ch; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.45; }
+    .actions { margin-top: 30px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 24px;
+      background: var(--navy); color: var(--cream); font: 600 17px var(--body); text-decoration: none;
+    }
+    .btn:hover { background: #142f57; }
+    footer { padding-block: 22px 26px; border-top: 3px solid var(--navy); font-size: 14px; line-height: 1.6; }
+    footer h2 { margin: 0 0 4px; font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+    footer p { margin: 0; max-width: 90ch; }
+    @media (max-width: 600px) { .btn { width: 100%; justify-content: center; } }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <a class="brand" href="/" aria-label="Clarchy home">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M2 27.5h28M3.5 29.5l2-4M26.5 29.5l2-4"/>
+          <path class="arch" d="M8.5 27.5V15a7.5 7.5 0 0 1 15 0v12.5" stroke-width="2.2"/>
+          <path d="M12.5 27.5V15.5a3.5 3.5 0 0 1 7 0v12"/>
+          <path d="M16 2.5v3.5" stroke-dasharray="1.6 1.2"/>
+        </g>
+      </svg>
+      <span class="brand-name">Clarchy</span>
+    </a>
+  </header>
+  <main class="wrap">
+    <div>
+      <p class="eyebrow">Cloud architecture drawings</p>
+      <h1><span class="sr-only">Clarchy is </span>Coming soon</h1>
+      <p class="lead">Clarchy turns your requirements into a sized cloud architecture for AWS, Azure, Google Cloud or open source, priced on the three clouds. Free, in your browser.</p>
+      <p class="actions"><a class="btn" href="https://github.com/namratabhatia21/Clarchy" target="_blank" rel="noopener noreferrer">See the code on GitHub <span aria-hidden="true">↗</span></a></p>
+    </div>
+  </main>
+  <footer class="wrap">
+    <h2>Legal notice</h2>
+    <p><b>Publisher, responsible for the content:</b> Namrata Bhatia, a private individual who publishes Clarchy as a free, non-professional project. Contact: <a href="mailto:namratabhatia21@gmail.com">namratabhatia21@gmail.com</a>.
+      <b>Host:</b> Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, United States.</p>
+  </footer>
+</body>
+</html>

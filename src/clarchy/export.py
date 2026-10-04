@@ -280,3 +280,36 @@ def export_site(
     if not (fragment or single):
         (out / "404.html").write_bytes(static.joinpath("404.html").read_bytes())
     return path
+
+
+# What clarchy.com serves while the site is paused: one page, also the answer to every
+# other address, with the fonts and icons it uses. Search engines may index it; there is no
+# sitemap, because the other pages aren't served.
+COMING_SOON_HEADERS = """\
+/fonts/*
+  Cache-Control: public, max-age=2592000
+
+# The workers.dev copy of the site stays out of search results; clarchy.com is the one.
+https://:version.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex
+"""
+
+
+def export_coming_soon(out_dir: str | Path) -> Path:
+    """Write the Coming soon page in place of the site (make site, CLARCHY_COMING_SOON=1)."""
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    static = resources.files("clarchy").joinpath("static")
+    page = static.joinpath("coming-soon.html").read_bytes()
+    path = out / "index.html"
+    path.write_bytes(page)
+    (out / "404.html").write_bytes(page)
+    (out / "robots.txt").write_text("User-agent: *\nAllow: /\n", encoding="utf-8")
+    (out / "_headers").write_text(COMING_SOON_HEADERS, encoding="utf-8")
+    fonts = out / "fonts"
+    fonts.mkdir(exist_ok=True)
+    for item in static.joinpath("fonts").iterdir():
+        (fonts / item.name).write_bytes(item.read_bytes())
+    for item in static.joinpath("brand").iterdir():
+        (out / item.name).write_bytes(item.read_bytes())
+    return path

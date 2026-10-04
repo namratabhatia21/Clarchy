@@ -209,3 +209,28 @@ def test_replay_only_build(tmp_path):
     export_site(tmp_path, with_engine=False)
     assert site_data_file(tmp_path)["engine"] is None
     assert not (tmp_path / ENGINE_BUNDLE).exists()
+
+
+def test_coming_soon_build_writes_one_page_in_place_of_the_site(tmp_path, capsys):
+    """While clarchy.com is paused (make site with CLARCHY_COMING_SOON=1) it serves one
+    Coming soon page at every address; the code and the full site stay in the repository."""
+    from pathlib import Path
+
+    assert main(["export-site", "-o", str(tmp_path), "--coming-soon"]) == 0
+    files = {p.relative_to(tmp_path).as_posix() for p in tmp_path.rglob("*") if p.is_file()}
+    assert {"index.html", "404.html", "robots.txt", "_headers", "favicon.ico"} <= files
+    assert not any(f.endswith(".js") or f.startswith(("assets/", "examples/")) for f in files)
+    assert "sitemap.xml" not in files, "no sitemap of pages that aren't served"
+    page = (tmp_path / "index.html").read_text()
+    assert (tmp_path / "404.html").read_text() == page, "every other address shows it too"
+    assert '<h1><span class="sr-only">Clarchy is </span>Coming soon</h1>' in page
+    assert 'href="https://github.com/namratabhatia21/Clarchy"' in page
+    # The legal notice every site published from France shows: publisher and host.
+    assert "Namrata Bhatia, a private individual" in page
+    assert "Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107" in page
+    assert "<script" not in page and "—" not in page
+    for ref in re.findall(r'(?:href="|url\(")(/[^"]+\.(?:woff2|ico|png))', page):
+        assert (tmp_path / ref.lstrip("/")).is_file(), f"{ref} is referenced but not written"
+    make = (Path(__file__).parents[1] / "Makefile").read_text()
+    assert "ifeq ($(CLARCHY_COMING_SOON),1)" in make
+    assert "export-site -o site --coming-soon" in make

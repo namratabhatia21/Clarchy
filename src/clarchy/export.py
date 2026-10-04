@@ -216,17 +216,17 @@ def build_pages(
     designs: dict[str, Any] = {}
     data = None
     scripts = ""
+    # A file, not an inline script, so the Content-Security-Policy needs no inline scripts.
     if api_base:
-        config = f"window.CLARCHY_API_BASE = {_script_json(api_base.rstrip('/'))};"
-        scripts += f"<script>{config}</script>\n  "
+        data_js = f"window.CLARCHY_API_BASE = {_script_json(api_base.rstrip('/'))};\n"
     else:
         data = site_data(engine=engine)
         designs = data.pop("designs")
         data["design_files"] = True
         data_js = f"window.CLARCHY_DATA = {_script_json(data)};\n"
-        data_path = _hashed("data", data_js)
-        files[data_path] = data_js
-        scripts += f'<script src="/{data_path}" defer></script>\n  '
+    data_path = _hashed("data", data_js)
+    files[data_path] = data_js
+    scripts += f'<script src="/{data_path}" defer></script>\n  '
     app_js = "\n".join(app_scripts())
     app_path = _hashed("app", app_js)
     files[app_path] = app_js
@@ -237,7 +237,7 @@ def build_pages(
         files[f"{page.path.strip('/')}/index.html".lstrip("/")] = site.render(page, content, shell)
     files["sitemap.xml"] = site.sitemap(content)
     files["robots.txt"] = site.ROBOTS
-    files["_headers"] = site.HEADERS
+    files["_headers"] = site.HEADERS + "\n" + security_headers(site_policy(engine))
     files["_redirects"] = site.redirects(content)
     return files, designs
 
@@ -282,9 +282,38 @@ def export_site(
     return path
 
 
+def site_policy(engine: dict[str, Any] | None) -> str:
+    """The site's Content-Security-Policy. Scripts are the site's own files and, when the
+    planner runs in the browser, Pyodide's from its versioned folder, compiling WebAssembly.
+    Requests may go to any HTTPS address or to this machine, because the planner calls the
+    model endpoint the visitor chooses (Hugging Face, another provider, or Ollama on
+    localhost). Styles stay inline: the pages and drawings use style attributes."""
+    engine_scripts = f" 'wasm-unsafe-eval' {engine['index_url']}" if engine else ""
+    return (
+        f"default-src 'self'; script-src 'self'{engine_scripts}; "
+        "connect-src 'self' https: http://localhost:* http://127.0.0.1:*; "
+        "img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; "
+        "base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'"
+    )
+
+
+def security_headers(policy: str) -> str:
+    """The _headers rule every page gets: what it may load, HTTPS only, no framing, no
+    content sniffing, and no camera, microphone or location."""
+    return f"""\
+/*
+  Content-Security-Policy: {policy}
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), browsing-topics=()
+"""
+
+
 # What clarchy.com serves while the site is paused: one page, also the answer to every
 # other address, with the fonts and icons it uses. Search engines may index it; there is no
-# sitemap, because the other pages aren't served.
+# sitemap, because the other pages aren't served. The page has no scripts and no forms.
 COMING_SOON_HEADERS = """\
 /fonts/*
   Cache-Control: public, max-age=2592000
@@ -292,7 +321,11 @@ COMING_SOON_HEADERS = """\
 # The workers.dev copy of the site stays out of search results; clarchy.com is the one.
 https://:version.:subdomain.workers.dev/*
   X-Robots-Tag: noindex
-"""
+
+""" + security_headers(
+    "default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; "
+    "object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+)
 
 
 def export_coming_soon(out_dir: str | Path) -> Path:

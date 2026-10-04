@@ -267,7 +267,11 @@ make site        # build the static site into site/
 `clarchy-engine.zip` for Pyodide ([ADR 0008](docs/decisions/0008-plans-run-in-the-browser.md)),
 recorded runs of the samples, the pre-drawn examples, fonts and icons, plus `sitemap.xml`,
 `robots.txt` and Cloudflare's `_headers` and `_redirects`. Links are root-relative, so
-serve the folder at the root of a domain. Other builds:
+serve the folder at the root of a domain. `_headers` gives every page its security headers:
+a Content-Security-Policy (`site_policy` in [export.py](src/clarchy/export.py)) that runs
+only the site's own scripts and Pyodide's, HSTS, no framing and no content sniffing. A
+script from anywhere else must be added to that policy, and an inline `<script>` holds data
+only. Other builds:
 
 ```bash
 clarchy export-site -o site/ --no-engine              # replay-only, no in-browser engine

@@ -70,6 +70,28 @@ def _file(out: Path, path: str) -> Path:
     return out / path.lstrip("/") / "index.html" if path.endswith("/") else out / path.lstrip("/")
 
 
+def test_every_page_gets_the_security_headers_and_runs_no_inline_script(built):
+    """The Content-Security-Policy allows no inline scripts, so the <script> elements written
+    into a page may only hold data (JSON, JSON-LD); code comes from files."""
+    out, _content, pages = built
+    headers = (out / "_headers").read_text()
+    rule = headers[headers.index("\n/*\n") :]
+    for header in (
+        "Content-Security-Policy: default-src 'self'; script-src 'self';",
+        "Strict-Transport-Security: max-age=31536000",
+        "X-Content-Type-Options: nosniff",
+        "X-Frame-Options: DENY",
+        "Referrer-Policy: strict-origin-when-cross-origin",
+        "Permissions-Policy: camera=(), microphone=(), geolocation=()",
+    ):
+        assert f"\n  {header}" in rule
+    for path in [p.path for p in pages] + ["/404.html"]:
+        for tag in re.findall(r"<script\b[^>]*>", _file(out, path).read_text()):
+            assert 'src="' in tag or re.search(r'type="application/(ld\+)?json"', tag), (
+                f"{path}: inline script {tag} would be blocked"
+            )
+
+
 def test_every_address_is_its_own_page(built):
     out, _content, pages = built
     keys = {p.key for p in pages}

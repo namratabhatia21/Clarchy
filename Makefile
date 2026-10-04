@@ -48,4 +48,11 @@ site: $(SITE_VENV)
 	# setuptools keeps files in build/lib that were since deleted from src/; start clean.
 	rm -rf build/lib
 	$(SITE_VENV)/bin/pip install -q .
+ifeq ($(CLARCHY_COMING_SOON),1)
+	# Paused: only the Coming soon page. Set CLARCHY_COMING_SOON=1 as a build variable on
+	# the production trigger in Cloudflare to pause clarchy.com; previews keep the full site.
+	rm -rf site
+	$(SITE_VENV)/bin/python -m clarchy.cli export-site -o site --coming-soon
+else
 	$(SITE_VENV)/bin/python -m clarchy.cli export-site -o site
+endif

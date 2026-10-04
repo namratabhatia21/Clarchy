@@ -224,7 +224,7 @@ def test_coming_soon_build_writes_one_page_in_place_of_the_site(tmp_path, capsys
     page = (tmp_path / "index.html").read_text()
     assert (tmp_path / "404.html").read_text() == page, "every other address shows it too"
     assert '<h1><span class="sr-only">Clarchy is </span>Coming soon</h1>' in page
-    assert 'href="https://github.com/namratabhatia21/Clarchy"' in page
+    assert "github.com" not in page, "no link away from the page while it is paused"
     # The legal notice every site published from France shows: publisher and host.
     assert "Namrata Bhatia, a private individual" in page
     assert "Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107" in page

@@ -26,11 +26,15 @@ Single-page app with a serverless API, for spiky or low traffic where paying per
 | Serve | Domain | `dns` | PowerDNS | partial | Managed DNS with health checks; also issues the custom domain for the CDN. |
 | Serve | Static site + API edge | `cdn` | Varnish Cache | partial | Serves the static front end from edge locations and keeps egress cheaper than serving from origin. |
 | Serve | REST API | `api-gateway` | Kong Gateway (OSS) | close | Auth, throttling and routing without running a server; pay per request. |
+| Serve | Web firewall | `waf` | Coraza WAF + OWASP Core Rule Set | close | Filters bots and common web attacks, such as SQL injection and cross-site scripting, before they reach the app. |
 | Run | Business logic | `serverless-function` | Knative Serving | close | Spiky traffic and scale-to-zero make per-invocation billing cheaper than always-on containers. |
 | Store | Front-end assets | `object-storage` | Ceph Object Gateway | close | Static files need no servers; the CDN reads them privately. |
 | Store | App data | `key-value-db` | Apache Cassandra | close | Access patterns are simple key lookups; on-demand capacity scales with traffic and has no idle cost. |
 | Operate | Sign-up and sign-in | `identity` | Keycloak | exact | Managed user pool avoids building password storage and token handling yourself. |
 | Operate | Logs, metrics, alarms | `monitoring` | Prometheus + Grafana | close | _Generic: Metrics, logs, dashboards and alarms._ |
+| Operate | Credentials | `secrets` | OpenBao | exact | Keeps database passwords and API keys out of code and rotates them. |
+| Operate | Encryption keys | `key-management` | OpenBao Transit | close | Customer-managed keys encrypt the databases, files and backups, with rotation and a log of every use. |
+| Operate | Audit trail | `audit-logging` | Wazuh | close | Records who did what in the cloud account - every console change and data access - in a log nobody can edit. |
 
 ## Workflows
 
@@ -39,11 +43,13 @@ Single-page app with a serverless API, for spiky or low traffic where paying per
 1. Users (browser) → Domain: look up the app's address
 2. Users (browser) → Static site + API edge: load the app through the CDN (HTTPS)
 3. Static site + API edge → Front-end assets: serve the site's files
-4. Static site + API edge → REST API: forward API calls
-5. REST API → Business logic: run the function
-6. REST API → Sign-up and sign-in: verify the user's sign-in token
-7. Business logic → App data: read and write items
-8. Every component → Logs, metrics, alarms: send logs and metrics
+4. Static site + API edge → Web firewall: forward API calls
+5. Web firewall → REST API: authenticate, throttle and route the call
+6. REST API → Business logic: run the function
+7. REST API → Sign-up and sign-in: verify the user's sign-in token
+8. Business logic → App data: read and write items
+9. Business logic → Credentials: fetch credentials
+10. Every component → Logs, metrics, alarms: send logs and metrics
 
 ### Shipping a change
 
@@ -56,6 +62,7 @@ Single-page app with a serverless API, for spiky or low traffic where paying per
 ## Shared services used
 
 - REST API → Keycloak: verify token
+- Business logic → OpenBao
 
 ## Trade-offs and alternatives
 
@@ -66,6 +73,10 @@ Single-page app with a serverless API, for spiky or low traffic where paying per
 - **Knative Serving** (Business logic): alternatives: OpenFaaS; Scale-to-zero on your Kubernetes cluster; the cluster itself keeps running and costing money.
 - **Apache Cassandra** (App data): alternatives: FerretDB; Scales well but needs careful data modelling and cluster operations.
 - **Prometheus + Grafana** (Logs, metrics, alarms): alternatives: OpenTelemetry Collector, Grafana Loki; You store and retain metrics and logs yourself.
+- **Coraza WAF + OWASP Core Rule Set** (Web firewall): alternatives: ModSecurity, Cloudflare WAF; You own rule updates, tuning and false positives.
+- **OpenBao** (Credentials): alternatives: HashiCorp Vault
+- **OpenBao Transit** (Encryption keys): alternatives: HashiCorp Vault Transit; Keys live in a cluster you run, unseal and back up yourself.
+- **Wazuh** (Audit trail): alternatives: Falco, OpenSearch audit logs; You decide what to collect and protect the log store from tampering yourself.
 - **GitLab Community Edition** (App and infrastructure code): alternatives: Forgejo, Gitea; You run, back up and upgrade the Git server yourself.
 - **Jenkins** (Build and test): alternatives: Tekton, GitLab CI/CD, Woodpecker CI; Build agents and plugins are yours to operate.
 - **Argo CD** (Release pipeline): alternatives: Flux; GitOps deployment to Kubernetes from the Git repository.

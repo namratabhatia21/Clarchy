@@ -18,7 +18,7 @@ CONTAINER_CAPS = {"container-service", "kubernetes"}
 EVENT_SOURCES = ("message-queue", "stream", "event-bus")
 
 
-def _unique_id(wanted: str, taken: set[str]) -> str:
+def unique_id(wanted: str, taken: set[str]) -> str:
     candidate, n = wanted, 2
     while candidate in taken:
         candidate = f"{wanted}-{n}"
@@ -57,10 +57,10 @@ def add_delivery(spec: ArchitectureSpec) -> ArchitectureSpec:
     else:
         packaging = "packages the release"
 
-    repo = _unique_id("repo", taken)
-    build = _unique_id("build", taken)
-    deploy = _unique_id("deploy", taken)
-    infra = _unique_id("infra-code", taken)
+    repo = unique_id("repo", taken)
+    build = unique_id("build", taken)
+    deploy = unique_id("deploy", taken)
+    infra = unique_id("infra-code", taken)
 
     components = [
         Component(
@@ -82,7 +82,7 @@ def add_delivery(spec: ArchitectureSpec) -> ArchitectureSpec:
     edges = [Edge(source=repo, target=build, label="push")]
 
     if uses_containers:
-        registry = _unique_id("registry", taken)
+        registry = unique_id("registry", taken)
         components.append(
             Component(
                 id=registry,
@@ -148,7 +148,7 @@ def add_delivery(spec: ArchitectureSpec) -> ArchitectureSpec:
         sources = [c for c in runtime if c.id in {e.source for e in feeds}]
         clusters = [c for c in runtime if c.id in {e.target for e in feeds}]
         if sources:
-            scaler = _unique_id("autoscaler", taken)
+            scaler = unique_id("autoscaler", taken)
             components.append(
                 Component(
                     id=scaler,

@@ -24,19 +24,23 @@ Streams application events into a data lake, transforms them on a schedule and s
 | Build | Build and test | `ci-build` | Cloud Build | exact | Builds and tests each commit, then packages the release. |
 | Ship | Release pipeline | `cd-deploy` | Cloud Deploy | exact | Promotes each build through test and production with approvals and rollback. |
 | Serve | Event collector | `api-gateway` | API Gateway | close | _Generic: Managed HTTP API front door with auth, throttling and routing._ |
+| Serve | Web firewall | `waf` | Google Cloud Armor | exact | Filters bots and common web attacks, such as SQL injection and cross-site scripting, before they reach the app. |
 | Integrate | Event stream | `stream` | Pub/Sub | close | Ordered, replayable ingestion that absorbs peaks and lets several consumers read the same data. |
 | Integrate | Nightly transforms | `batch-etl` | Dataflow | close | Managed Spark jobs to clean and partition data without running a cluster. |
 | Store | Data lake (raw + curated) | `object-storage` | Cloud Storage | exact | Cheapest durable storage for large, growing data; lifecycle rules move old data to colder tiers. |
 | Store | Reporting warehouse | `data-warehouse` | BigQuery | exact | Fast SQL for dashboards; serverless billing suits a few analysts working office hours. |
 | Operate | Pipeline monitoring | `monitoring` | Cloud Monitoring + Cloud Logging | exact | _Generic: Metrics, logs, dashboards and alarms._ |
+| Operate | Encryption keys | `key-management` | Cloud KMS | exact | Customer-managed keys encrypt the databases, files and backups, with rotation and a log of every use. |
+| Operate | Audit trail | `audit-logging` | Cloud Audit Logs | exact | Records who did what in the cloud account - every console change and data access - in a log nobody can edit. |
 
 ## Workflows
 
 ### Serving a request
 
-1. Product apps → Event collector: send events
-2. Event collector → Event stream: append to the event stream
-3. Every component → Pipeline monitoring: send logs and metrics
+1. Product apps → Web firewall: send events
+2. Web firewall → Event collector: authenticate, throttle and route the call
+3. Event collector → Event stream: append to the event stream
+4. Every component → Pipeline monitoring: send logs and metrics
 
 ### Data pipeline
 
@@ -57,6 +61,9 @@ Streams application events into a data lake, transforms them on a schedule and s
 - **API Gateway** (Event collector): alternatives: Apigee; Lighter than Amazon API Gateway or Azure API Management; Apigee is the full-featured option.
 - **Pub/Sub** (Event stream): alternatives: Google Cloud Managed Service for Apache Kafka; Supports ordering keys and replay by seeking, but is not a partitioned log like Kinesis or Kafka.
 - **Dataflow** (Nightly transforms): alternatives: Dataproc Serverless, Cloud Data Fusion; Dataflow runs Apache Beam pipelines; Spark jobs fit Dataproc Serverless better.
+- **Google Cloud Armor** (Web firewall): alternatives: Cloudflare WAF
+- **Cloud KMS** (Encryption keys): alternatives: Cloud HSM
+- **Cloud Audit Logs** (Audit trail): alternatives: Log buckets with locked retention; Admin activity logs are free; data access logs are billed as Cloud Logging ingestion.
 - **Secure Source Manager** (App and infrastructure code): alternatives: GitHub or GitLab via Developer Connect
 - **Infrastructure Manager (Terraform)** (Infrastructure as code): alternatives: Terraform or OpenTofu; A managed service that runs Terraform configurations.
 
@@ -71,19 +78,22 @@ Streams application events into a data lake, transforms them on a schedule and s
 
 ## Estimated cost
 
-About **$1,070 a month** on demand (Iowa (us-central1) list prices as of 2026-10-01; Google Cloud pricing pages, compiled manually, approximate).
+About **$1,672 a month** on demand (Iowa (us-central1) list prices as of 2026-10-01; Google Cloud pricing pages, compiled manually, approximate).
 
 | Period | On demand | With commitments |
 |---|---:|---:|
-| 1 month | $1,070 | – |
-| 6 months | $6,511 | – |
-| 1 year | $13,237 | – |
-| 3 years | $42,304 | – |
+| 1 month | $1,672 | – |
+| 6 months | $10,120 | – |
+| 1 year | $20,456 | – |
+| 3 years | $63,961 | – |
 
 | Service | Per month |
 |---|---:|
 | API Gateway (Event collector) | $894 |
+| Google Cloud Armor (Web firewall) | $306 |
+| Cloud KMS (Encryption keys) | $237 |
 | BigQuery (Reporting warehouse) | $95.10 |
+| Cloud Audit Logs (Audit trail) | $59.13 |
 | Cloud Storage (Data lake (raw + curated)) | $42.70 |
 | Pub/Sub (Event stream) | $28.98 |
 | Dataflow (Nightly transforms) | $8.32 |

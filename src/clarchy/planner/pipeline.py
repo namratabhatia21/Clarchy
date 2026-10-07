@@ -4,6 +4,7 @@ Stages (each streamed as events):
   read        the document's text
   understand  requirements, needs and gaps          (Claude, or rules)
   design      the runtime architecture              (Claude agent with MCP tools, or rules)
+  security    firewall, secrets, keys, audit, alarms (deterministic)
   toolchain   build and deploy, KEDA when needed    (deterministic)
   workflows   how requests, jobs and releases flow  (Claude, or generated)
   map         the design on every provider          (deterministic)
@@ -26,6 +27,7 @@ from clarchy.planner.answers import Answer, drop_answered, with_answers
 from clarchy.planner.events import EmitFn, Emitter
 from clarchy.planner.llm import LLM, LLMError
 from clarchy.planner.rules import analyse, build_spec
+from clarchy.security import add_security
 from clarchy.spec import ArchitectureSpec, Provenance, spec_to_yaml
 from clarchy.workflows import generate_workflows
 
@@ -183,6 +185,17 @@ async def run_plan(
         spec = await _rules_design(doc, options, emitter)
 
     spec = drop_answered(spec, options.answers)
+
+    await emitter.stage("security", "running")
+    before = {c.id for c in spec.components}
+    spec = add_security(spec)
+    added = [c for c in spec.components if c.id not in before]
+    await emitter.stage(
+        "security",
+        "done",
+        f"Added {len(added)} security components" if added else "The design has them all",
+        items=[f"{c.display_label} ({c.capability})" for c in added],
+    )
 
     await emitter.stage("toolchain", "running")
     before = {c.id for c in spec.components}

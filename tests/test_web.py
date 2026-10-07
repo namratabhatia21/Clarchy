@@ -193,7 +193,7 @@ def test_plan_streams_every_stage_then_a_design_that_renders(client):
     )
     stream = events(client.post("/api/plan", data={"text": text, "mode": "rules"}))
     done = [e["stage"] for e in stream if e["type"] == "stage" and e["status"] == "done"]
-    assert done == ["read", "understand", "design", "toolchain", "workflows", "map"]
+    assert done == ["read", "understand", "design", "security", "toolchain", "workflows", "map"]
     result = stream[-1]
     assert result["type"] == "result" and result["mode"] == "rules"
     spec = yaml.safe_load(result["spec_yaml"])

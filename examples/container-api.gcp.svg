@@ -125,6 +125,18 @@
 <text class="ca-service" x="1244" y="696">Logging</text>
 <text class="ca-label" x="1244" y="711">Logs, metrics, alarms</text>
 </g>
+<g class="node" data-id="keys" data-capability="key-management" data-stage="operate">
+<rect class="ca-node-box" x="1436" y="664" width="206" height="62" rx="6"/>
+<rect x="1448" y="679" width="32" height="32" rx="4" fill="#D93025"/><text class="ca-badge" x="1464" y="699.5" text-anchor="middle">KMS</text>
+<text class="ca-service" x="1490" y="689">Cloud KMS</text>
+<text class="ca-label" x="1490" y="704">Encryption keys</text>
+</g>
+<g class="node" data-id="audit" data-capability="audit-logging" data-stage="operate">
+<rect class="ca-node-box" x="1682" y="664" width="206" height="62" rx="6"/>
+<rect x="1694" y="679" width="32" height="32" rx="4" fill="#D93025"/><text class="ca-badge" x="1710" y="699.5" text-anchor="middle">AUD</text>
+<text class="ca-service" x="1736" y="689">Cloud Audit Logs</text>
+<text class="ca-label" x="1736" y="704">Audit trail</text>
+</g>
 <g class="node" data-id="repo" data-capability="source-control" data-stage="code">
 <rect class="ca-node-box" x="944" y="218" width="206" height="62" rx="6"/>
 <rect x="956" y="233" width="32" height="32" rx="4" fill="#137333"/><text class="ca-badge" x="972" y="253.5" text-anchor="middle">SSM</text>

@@ -93,6 +93,10 @@ components:
     capability: monitoring
     label: Logs, metrics, alarms
     sizing: { log_ingest_gb_per_month: 20 }
+  - id: firewall
+    capability: waf
+    label: Web firewall
+    rationale: Filters bots and common web attacks, such as SQL injection and cross-site scripting, before they reach the app.
   - id: repo
     capability: source-control
     label: App and infrastructure code
@@ -115,7 +119,7 @@ components:
     rationale: Creates and updates the cloud resources from versioned templates, so every environment is reproducible.
 edges:
   - { from: users, to: cdn, label: HTTPS }
-  - { from: cdn, to: lb, label: /api/* }
+  - { from: cdn, to: firewall, label: /api/* }
   - { from: lb, to: app }
   - { from: app, to: agent, label: run }
   - { from: agent, to: gateway, label: prompt }
@@ -129,6 +133,7 @@ edges:
   - { from: app, to: auth, label: verify token }
   - { from: agent, to: secrets }
   - { from: agent, to: guardrails, label: screen }
+  - { from: firewall, to: lb }
   - { from: repo, to: build, label: push }
   - { from: build, to: registry, label: image }
   - { from: registry, to: deploy }
@@ -140,8 +145,10 @@ workflows:
     steps:
     - text: 'Employees (browser) → Web front end: load the app through the CDN (HTTPS)'
       components: [users, cdn]
-    - text: 'Web front end → HTTPS load balancer: forward API calls'
-      components: [cdn, lb]
+    - text: 'Web front end → Web firewall: forward API calls'
+      components: [cdn, firewall]
+    - text: 'Web firewall → HTTPS load balancer: spread requests across healthy instances'
+      components: [firewall, lb]
     - text: 'HTTPS load balancer → Chat API (streaming): run the business logic'
       components: [lb, app]
     - text: 'Chat API (streaming) → Agent runtime (LangGraph): hand the request to the agent'

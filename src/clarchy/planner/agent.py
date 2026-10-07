@@ -157,7 +157,12 @@ def _valid_requirement(key: str, value: Any) -> bool:
 
 
 def _summarise_call(name: str, args: dict[str, Any]) -> str:
-    if name in ("validate_spec", "submit_design", "add_delivery_toolchain"):
+    if name in (
+        "validate_spec",
+        "submit_design",
+        "add_security_baseline",
+        "add_delivery_toolchain",
+    ):
         try:
             spec = yaml.safe_load(args.get("spec_yaml", "")) or {}
             count = len(spec.get("components", []))

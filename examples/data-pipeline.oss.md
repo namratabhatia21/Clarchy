@@ -24,19 +24,23 @@ Streams application events into a data lake, transforms them on a schedule and s
 | Build | Build and test | `ci-build` | Jenkins | exact | Builds and tests each commit, then packages the release. |
 | Ship | Release pipeline | `cd-deploy` | Argo CD | exact | Promotes each build through test and production with approvals and rollback. |
 | Serve | Event collector | `api-gateway` | Kong Gateway (OSS) | close | _Generic: Managed HTTP API front door with auth, throttling and routing._ |
+| Serve | Web firewall | `waf` | Coraza WAF + OWASP Core Rule Set | close | Filters bots and common web attacks, such as SQL injection and cross-site scripting, before they reach the app. |
 | Integrate | Event stream | `stream` | Apache Kafka | exact | Ordered, replayable ingestion that absorbs peaks and lets several consumers read the same data. |
 | Integrate | Nightly transforms | `batch-etl` | Apache Spark | close | Managed Spark jobs to clean and partition data without running a cluster. |
 | Store | Data lake (raw + curated) | `object-storage` | Ceph Object Gateway | close | Cheapest durable storage for large, growing data; lifecycle rules move old data to colder tiers. |
 | Store | Reporting warehouse | `data-warehouse` | ClickHouse | close | Fast SQL for dashboards; serverless billing suits a few analysts working office hours. |
 | Operate | Pipeline monitoring | `monitoring` | Prometheus + Grafana | close | _Generic: Metrics, logs, dashboards and alarms._ |
+| Operate | Encryption keys | `key-management` | OpenBao Transit | close | Customer-managed keys encrypt the databases, files and backups, with rotation and a log of every use. |
+| Operate | Audit trail | `audit-logging` | Wazuh | close | Records who did what in the cloud account - every console change and data access - in a log nobody can edit. |
 
 ## Workflows
 
 ### Serving a request
 
-1. Product apps → Event collector: send events
-2. Event collector → Event stream: append to the event stream
-3. Every component → Pipeline monitoring: send logs and metrics
+1. Product apps → Web firewall: send events
+2. Web firewall → Event collector: authenticate, throttle and route the call
+3. Event collector → Event stream: append to the event stream
+4. Every component → Pipeline monitoring: send logs and metrics
 
 ### Data pipeline
 
@@ -60,6 +64,9 @@ Streams application events into a data lake, transforms them on a schedule and s
 - **Ceph Object Gateway** (Data lake (raw + curated)): alternatives: SeaweedFS, Garage, MinIO; S3-compatible API, but you operate durability, replication, capacity and upgrades.
 - **ClickHouse** (Reporting warehouse): alternatives: Apache Doris, DuckDB; Very fast analytical queries, but you size and operate the cluster.
 - **Prometheus + Grafana** (Pipeline monitoring): alternatives: OpenTelemetry Collector, Grafana Loki; You store and retain metrics and logs yourself.
+- **Coraza WAF + OWASP Core Rule Set** (Web firewall): alternatives: ModSecurity, Cloudflare WAF; You own rule updates, tuning and false positives.
+- **OpenBao Transit** (Encryption keys): alternatives: HashiCorp Vault Transit; Keys live in a cluster you run, unseal and back up yourself.
+- **Wazuh** (Audit trail): alternatives: Falco, OpenSearch audit logs; You decide what to collect and protect the log store from tampering yourself.
 - **GitLab Community Edition** (App and infrastructure code): alternatives: Forgejo, Gitea; You run, back up and upgrade the Git server yourself.
 - **Jenkins** (Build and test): alternatives: Tekton, GitLab CI/CD, Woodpecker CI; Build agents and plugins are yours to operate.
 - **Argo CD** (Release pipeline): alternatives: Flux; GitOps deployment to Kubernetes from the Git repository.

@@ -42,6 +42,8 @@ Containerised microservices on a managed Kubernetes cluster, with queue-driven w
 | Operate | Customer accounts | `identity` | Microsoft Entra External ID | exact | _Generic: User sign-up, sign-in and tokens._ |
 | Operate | Service credentials | `secrets` | Azure Key Vault | exact | _Generic: Stores and rotates credentials._ |
 | Operate | Logs, metrics, traces | `monitoring` | Azure Monitor + Application Insights | exact | _Generic: Metrics, logs, dashboards and alarms._ |
+| Operate | Encryption keys | `key-management` | Azure Key Vault (keys) | exact | Customer-managed keys encrypt the databases, files and backups, with rotation and a log of every use. |
+| Operate | Audit trail | `audit-logging` | Azure Monitor activity log + Log Analytics | exact | Records who did what in the cloud account - every console change and data access - in a log nobody can edit. |
 
 ## Workflows
 
@@ -86,6 +88,8 @@ Containerised microservices on a managed Kubernetes cluster, with queue-driven w
 - **Azure Web Application Firewall** (Web firewall): alternatives: Cloudflare WAF; Runs on Azure Front Door or Application Gateway rather than as a separate service.
 - **Azure Service Bus (queues)** (Order queue): alternatives: Azure Queue Storage
 - **Azure Managed Redis** (Sessions and hot catalogue): alternatives: Azure Cache for Redis
+- **Azure Key Vault (keys)** (Encryption keys): alternatives: Azure Managed HSM
+- **Azure Monitor activity log + Log Analytics** (Audit trail): alternatives: Microsoft Sentinel; The activity log is kept 90 days for free; longer retention goes to a Log Analytics workspace or storage.
 - **Azure Repos** (App and infrastructure code): alternatives: GitHub
 - **Azure Pipelines** (Build and test): alternatives: GitHub Actions
 - **Azure Pipelines (release stages)** (GitOps release): alternatives: GitHub Actions environments; The same Azure Pipelines definition usually builds and deploys.
@@ -108,22 +112,24 @@ Containerised microservices on a managed Kubernetes cluster, with queue-driven w
 
 ## Estimated cost
 
-About **$2,304 a month** on demand (North Europe list prices as of 2026-10-03; Azure Retail Prices API).
+About **$2,760 a month** on demand (North Europe list prices as of 2026-10-03; Azure Retail Prices API).
 
 | Period | On demand | With commitments |
 |---|---:|---:|
-| 1 month | $2,304 | – |
-| 6 months | $13,835 | – |
-| 1 year | $27,689 | $25,373 |
-| 3 years | $83,306 | $71,632 |
+| 1 month | $2,760 | – |
+| 6 months | $16,567 | – |
+| 1 year | $33,153 | $30,837 |
+| 3 years | $99,698 | $88,024 |
 
 | Service | Per month |
 |---|---:|
 | Microsoft Entra External ID (Customer accounts) | $488 |
 | Azure Database for PostgreSQL (Flexible Server) (Orders and catalogue) | $365 |
 | Azure Monitor + Application Insights (Logs, metrics, traces) | $318 |
+| Azure Monitor activity log + Log Analytics (Audit trail) | $261 |
 | Azure Managed Redis (Sessions and hot catalogue) | $251 |
 | Azure Kubernetes Service (AKS) (API microservices) | $229 |
+| Azure Key Vault (keys) (Encryption keys) | $194 |
 | Azure Application Gateway (Cluster ingress) | $193 |
 | Azure Web Application Firewall (Web firewall) | $190 |
 | Azure Kubernetes Service (AKS) (Order workers) | $156 |

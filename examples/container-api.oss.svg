@@ -117,6 +117,20 @@
 <text class="ca-label" x="540" y="897" text-anchor="middle">Logs, metrics, alarms</text>
 <text class="ca-fidelity" x="612" y="802" text-anchor="end">close</text>
 </g>
+<g class="node" data-id="keys" data-capability="key-management" data-stage="operate">
+<rect class="ca-node-box" x="650" y="788" width="156" height="116" rx="8" style="stroke:#B91C1C"/>
+<rect x="704" y="798" width="48" height="48" rx="6" fill="#B91C1C"/><text class="ca-badge" x="728" y="827" text-anchor="middle">OBT</text>
+<text class="ca-service" x="728" y="862" text-anchor="middle">OpenBao Transit</text>
+<text class="ca-label" x="728" y="897" text-anchor="middle">Encryption keys</text>
+<text class="ca-fidelity" x="800" y="802" text-anchor="end">close</text>
+</g>
+<g class="node" data-id="audit" data-capability="audit-logging" data-stage="operate">
+<rect class="ca-node-box" x="838" y="788" width="156" height="116" rx="8" style="stroke:#B91C1C"/>
+<rect x="892" y="798" width="48" height="48" rx="6" fill="#B91C1C"/><text class="ca-badge" x="916" y="827" text-anchor="middle">WZ</text>
+<text class="ca-service" x="916" y="862" text-anchor="middle">Wazuh</text>
+<text class="ca-label" x="916" y="897" text-anchor="middle">Audit trail</text>
+<text class="ca-fidelity" x="988" y="802" text-anchor="end">close</text>
+</g>
 <g class="node" data-id="repo" data-capability="source-control" data-stage="code">
 <rect class="ca-node-box" x="274" y="168" width="156" height="116" rx="8" style="stroke:#334155"/>
 <rect x="328" y="178" width="48" height="48" rx="6" fill="#334155"/><text class="ca-badge" x="352" y="207" text-anchor="middle">GL</text>

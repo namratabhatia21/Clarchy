@@ -20,8 +20,8 @@ Clarchy designs cloud architectures as cloud-neutral YAML specs built from
 capabilities (object-storage, relational-db, kubernetes, ...), then maps them to AWS,
 Azure, Google Cloud or open-source services. Typical flow: list_patterns and
 get_pattern for a starting point, list_capabilities for the vocabulary, write or adapt a
-spec, validate_spec until it is valid, add_delivery_toolchain for build and deploy, then
-render_design for the chosen provider. search_services finds equivalent services across
+spec, validate_spec until it is valid, add_security_baseline and add_delivery_toolchain,
+then render_design for the chosen provider. search_services finds equivalent services across
 providers. draft_architecture produces a rule-based first draft from requirements text.
 """
 
@@ -45,7 +45,8 @@ def build_server(log_level: str = "WARNING") -> FastMCP:
             "2. Write a spec using only capabilities from list_capabilities; give every "
             "component a rationale tied to the requirements.\n"
             "3. Call validate_spec and fix every error.\n"
-            "4. Call add_delivery_toolchain, then render_design for the provider I care about.\n"
+            "4. Call add_security_baseline and add_delivery_toolchain, then render_design for "
+            "the provider I care about.\n"
             "5. Explain the design, the trade-offs and what you assumed.\n\n"
             f"Requirements:\n{requirements}"
         )

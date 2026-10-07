@@ -33,6 +33,8 @@ Always-on containerised web API with a relational database and cache, for steady
 | Store | Uploads | `object-storage` | Cloud Storage | exact | _Generic: Durable storage for files and blobs._ |
 | Operate | DB credentials | `secrets` | Secret Manager | exact | Rotated credentials instead of passwords in environment files. |
 | Operate | Logs, metrics, alarms | `monitoring` | Cloud Monitoring + Cloud Logging | exact | _Generic: Metrics, logs, dashboards and alarms._ |
+| Operate | Encryption keys | `key-management` | Cloud KMS | exact | Customer-managed keys encrypt the databases, files and backups, with rotation and a log of every use. |
+| Operate | Audit trail | `audit-logging` | Cloud Audit Logs | exact | Records who did what in the cloud account - every console change and data access - in a log nobody can edit. |
 
 ## Workflows
 
@@ -67,6 +69,8 @@ Always-on containerised web API with a relational database and cache, for steady
 - **Google Cloud Armor** (Web firewall): alternatives: Cloudflare WAF
 - **Cloud Run** (API containers): alternatives: GKE Autopilot
 - **Cloud SQL for PostgreSQL** (PostgreSQL): alternatives: AlloyDB for PostgreSQL
+- **Cloud KMS** (Encryption keys): alternatives: Cloud HSM
+- **Cloud Audit Logs** (Audit trail): alternatives: Log buckets with locked retention; Admin activity logs are free; data access logs are billed as Cloud Logging ingestion.
 - **Secure Source Manager** (App and infrastructure code): alternatives: GitHub or GitLab via Developer Connect
 - **Infrastructure Manager (Terraform)** (Infrastructure as code): alternatives: Terraform or OpenTofu; A managed service that runs Terraform configurations.
 
@@ -83,22 +87,24 @@ Always-on containerised web API with a relational database and cache, for steady
 
 ## Estimated cost
 
-About **$654 a month** on demand (Iowa (us-central1) list prices as of 2026-10-01; Google Cloud pricing pages, compiled manually, approximate).
+About **$725 a month** on demand (Iowa (us-central1) list prices as of 2026-10-01; Google Cloud pricing pages, compiled manually, approximate).
 
 | Period | On demand | With commitments |
 |---|---:|---:|
-| 1 month | $654 | – |
-| 6 months | $3,929 | – |
-| 1 year | $7,870 | $6,625 |
-| 3 years | $23,738 | $17,186 |
+| 1 month | $725 | – |
+| 6 months | $4,357 | – |
+| 1 year | $8,725 | $7,480 |
+| 3 years | $26,303 | $19,751 |
 
 | Service | Per month |
 |---|---:|
 | Cloud SQL for PostgreSQL (PostgreSQL) | $270 |
 | Cloud Run (API containers) | $173 |
 | Memorystore (Redis / Valkey) (Session + query cache) | $118 |
+| Cloud KMS (Encryption keys) | $57.06 |
 | Google Cloud Armor (Web firewall) | $47.50 |
 | Cloud Load Balancing (Application LB) (HTTPS load balancer) | $33.39 |
+| Cloud Audit Logs (Audit trail) | $14.19 |
 | Cloud Storage (Uploads) | $6.13 |
 | Secret Manager (DB credentials) | $2.81 |
 | Cloud Monitoring + Cloud Logging (Logs, metrics, alarms) | $1.00 |

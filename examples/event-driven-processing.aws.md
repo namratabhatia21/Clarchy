@@ -24,6 +24,7 @@ Uploads and events trigger asynchronous processing through a queue and a workflo
 | Build | Build and test | `ci-build` | AWS CodeBuild | exact | Builds and tests each commit, then packages the functions. |
 | Ship | Release pipeline | `cd-deploy` | AWS CodePipeline | exact | Promotes each build through test and production with approvals and rollback. |
 | Serve | Ingest API | `api-gateway` | Amazon API Gateway | exact | _Generic: Managed HTTP API front door with auth, throttling and routing._ |
+| Serve | Web firewall | `waf` | AWS WAF | exact | Filters bots and common web attacks, such as SQL injection and cross-site scripting, before they reach the app. |
 | Run | Validate + enqueue | `serverless-function` | AWS Lambda | exact | Short validation work per request; returns immediately and lets the queue absorb bursts. |
 | Run | Workers | `serverless-function` | AWS Lambda | exact | _Generic: Event-driven functions billed per invocation and duration._ |
 | Integrate | Job queue | `message-queue` | Amazon SQS | exact | Buffers bursts, retries failures and sends poison messages to a dead-letter queue. |
@@ -32,16 +33,21 @@ Uploads and events trigger asynchronous processing through a queue and a workflo
 | Store | Raw + processed files | `object-storage` | Amazon S3 | exact | _Generic: Durable storage for files and blobs._ |
 | Store | Job status | `key-value-db` | Amazon DynamoDB | exact | _Generic: Serverless key-value / document database with single-digit ms reads._ |
 | Operate | Logs, metrics, alarms | `monitoring` | Amazon CloudWatch | exact | _Generic: Metrics, logs, dashboards and alarms._ |
+| Operate | Credentials | `secrets` | AWS Secrets Manager | exact | Keeps database passwords and API keys out of code and rotates them. |
+| Operate | Encryption keys | `key-management` | AWS KMS | exact | Customer-managed keys encrypt the databases, files and backups, with rotation and a log of every use. |
+| Operate | Audit trail | `audit-logging` | AWS CloudTrail | exact | Records who did what in the cloud account - every console change and data access - in a log nobody can edit. |
 
 ## Workflows
 
 ### Serving a request
 
-1. Apps and partners → Ingest API: authenticate, throttle and route the call
-2. Ingest API → Validate + enqueue: run the function
-3. Validate + enqueue → Raw + processed files: store the upload
-4. Validate + enqueue → Job queue: queue the job
-5. Every component → Logs, metrics, alarms: send logs and metrics
+1. Apps and partners → Web firewall: filter malicious traffic (HTTPS)
+2. Web firewall → Ingest API: authenticate, throttle and route the call
+3. Ingest API → Validate + enqueue: run the function
+4. Validate + enqueue → Raw + processed files: store the upload
+5. Validate + enqueue → Job queue: queue the job
+6. Validate + enqueue → Credentials: fetch credentials
+7. Every component → Logs, metrics, alarms: send logs and metrics
 
 ### Background processing
 
@@ -59,8 +65,15 @@ Uploads and events trigger asynchronous processing through a queue and a workflo
 4. Release pipeline → Infrastructure as code: apply infrastructure changes
 5. Release pipeline → Validate + enqueue, Workers: roll out the new version
 
+## Shared services used
+
+- Validate + enqueue → AWS Secrets Manager
+
 ## Trade-offs and alternatives
 
+- **AWS WAF** (Web firewall): alternatives: Cloudflare WAF
+- **AWS KMS** (Encryption keys): alternatives: AWS CloudHSM
+- **AWS CloudTrail** (Audit trail): alternatives: CloudTrail Lake; Management events of one trail are free; data events (object reads, function calls, model invocations) are billed per event.
 - **GitHub or GitLab via AWS CodeConnections** (App and infrastructure code): alternatives: AWS CodeCommit; Most teams host code on GitHub or GitLab and connect it to AWS pipelines with CodeConnections. Check AWS CodeCommit's current availability before choosing it.
 - **AWS CodeBuild** (Build and test): alternatives: GitHub Actions
 - **AWS CodePipeline** (Release pipeline): alternatives: AWS CodeDeploy, GitHub Actions
@@ -80,24 +93,28 @@ Uploads and events trigger asynchronous processing through a queue and a workflo
 
 ## Estimated cost
 
-About **$268 a month** on demand (Asia Pacific (Mumbai) list prices as of 2026-10-03; AWS Price List API).
+About **$308 a month** on demand (Asia Pacific (Mumbai) list prices as of 2026-10-03; AWS Price List API).
 
 | Period | On demand | With commitments |
 |---|---:|---:|
-| 1 month | $268 | – |
-| 6 months | $1,631 | – |
-| 1 year | $3,316 | $3,155 |
-| 3 years | $10,595 | $10,113 |
+| 1 month | $308 | – |
+| 6 months | $1,870 | – |
+| 1 year | $3,793 | $3,633 |
+| 3 years | $12,028 | $11,546 |
 
 | Service | Per month |
 |---|---:|
 | AWS Lambda (Workers) | $115 |
 | AWS Step Functions (Processing steps) | $108 |
+| AWS WAF (Web firewall) | $19.46 |
+| AWS KMS (Encryption keys) | $14.40 |
 | Amazon S3 (Raw + processed files) | $13.04 |
 | Amazon CloudWatch (Logs, metrics, alarms) | $10.05 |
 | Amazon API Gateway (Ingest API) | $7.00 |
 | Amazon SQS (Job queue) | $6.80 |
 | Amazon DynamoDB (Job status) | $5.68 |
+| AWS CloudTrail (Audit trail) | $3.15 |
+| AWS Secrets Manager (Credentials) | $2.79 |
 | AWS CodeBuild (Build and test) | $1.00 |
 | AWS CodePipeline (Release pipeline) | $1.00 |
 | Amazon EventBridge (Domain events) | $0.79 |

@@ -26,6 +26,7 @@ Tool-using AI agents behind a chat API, with an LLM gateway for model routing an
 | Ship | Release pipeline | `cd-deploy` | AWS CodePipeline | exact | Promotes each build through test and production with approvals and rollback. |
 | Serve | Web front end | `cdn` | Amazon CloudFront | exact | _Generic: Content delivery network that caches content close to users._ |
 | Serve | HTTPS load balancer | `load-balancer` | Application Load Balancer | exact | _Generic: Distributes HTTP traffic across healthy compute instances._ |
+| Serve | Web firewall | `waf` | AWS WAF | exact | Filters bots and common web attacks, such as SQL injection and cross-site scripting, before they reach the app. |
 | Run | Chat API (streaming) | `container-service` | Amazon ECS on AWS Fargate | exact | Streams agent progress and answers over long-lived connections, which suits containers better than short-lived functions. |
 | Run | Agent runtime (LangGraph) | `agent-orchestration` | Amazon Bedrock AgentCore Runtime | close | Runs LangGraph agents that plan, call tools and checkpoint their state, so long tasks survive restarts and can pause for a human to approve. |
 | Run | Tool functions | `serverless-function` | AWS Lambda | exact | Small functions the agent calls as tools, such as looking up a record or opening a ticket, each with least-privilege access to one system. |
@@ -49,19 +50,20 @@ Tool-using AI agents behind a chat API, with an LLM gateway for model routing an
 ### Serving a request
 
 1. Employees (browser) → Web front end: load the app through the CDN (HTTPS)
-2. Web front end → HTTPS load balancer: forward API calls
-3. HTTPS load balancer → Chat API (streaming): run the business logic
-4. Chat API (streaming) → Agent runtime (LangGraph): hand the request to the agent
-5. Chat API (streaming) → Single sign-on: verify the user's sign-in token
-6. Agent runtime (LangGraph) → LLM gateway (LiteLLM): send the prompt through the gateway
-7. Agent runtime (LangGraph) → Knowledge index: retrieve relevant passages
-8. Agent runtime (LangGraph) → Tool functions: call tools that look up or change data
-9. Agent runtime (LangGraph) → Agent state + history: save the agent's progress and the conversation
-10. Agent runtime (LangGraph) → Model and tool credentials: fetch credentials
-11. Agent runtime (LangGraph) → AI guardrails: screen the prompt and the answer
-12. LLM gateway (LiteLLM) → Models + embeddings: call the chosen model, falling back to another if it fails
-13. Every model call → LLM tracing (Langfuse): record the prompt, tool calls, tokens and cost
-14. Every component → Logs, metrics, alarms: send logs and metrics
+2. Web front end → Web firewall: forward API calls
+3. Web firewall → HTTPS load balancer: spread requests across healthy instances
+4. HTTPS load balancer → Chat API (streaming): run the business logic
+5. Chat API (streaming) → Agent runtime (LangGraph): hand the request to the agent
+6. Chat API (streaming) → Single sign-on: verify the user's sign-in token
+7. Agent runtime (LangGraph) → LLM gateway (LiteLLM): send the prompt through the gateway
+8. Agent runtime (LangGraph) → Knowledge index: retrieve relevant passages
+9. Agent runtime (LangGraph) → Tool functions: call tools that look up or change data
+10. Agent runtime (LangGraph) → Agent state + history: save the agent's progress and the conversation
+11. Agent runtime (LangGraph) → Model and tool credentials: fetch credentials
+12. Agent runtime (LangGraph) → AI guardrails: screen the prompt and the answer
+13. LLM gateway (LiteLLM) → Models + embeddings: call the chosen model, falling back to another if it fails
+14. Every model call → LLM tracing (Langfuse): record the prompt, tool calls, tokens and cost
+15. Every component → Logs, metrics, alarms: send logs and metrics
 
 ### Background processing
 
@@ -97,6 +99,7 @@ Tool-using AI agents behind a chat API, with an LLM gateway for model routing an
 - **AWS IAM Identity Center + Organizations** (Cloud access governance): alternatives: IAM roles, Service control policies; Staff sign in with the company directory; permission sets per role; service control policies set limits for every account.
 - **AWS CloudTrail** (Audit trail): alternatives: CloudTrail Lake; Management events of one trail are free; data events (object reads, function calls, model invocations) are billed per event.
 - **AWS KMS** (Encryption keys): alternatives: AWS CloudHSM
+- **AWS WAF** (Web firewall): alternatives: Cloudflare WAF
 - **GitHub or GitLab via AWS CodeConnections** (App and infrastructure code): alternatives: AWS CodeCommit; Most teams host code on GitHub or GitLab and connect it to AWS pipelines with CodeConnections. Check AWS CodeCommit's current availability before choosing it.
 - **AWS CodeBuild** (Build, test and evaluate): alternatives: GitHub Actions
 - **AWS CodePipeline** (Release pipeline): alternatives: AWS CodeDeploy, GitHub Actions
@@ -119,14 +122,14 @@ Tool-using AI agents behind a chat API, with an LLM gateway for model routing an
 
 ## Estimated cost
 
-About **$1,071 a month** on demand (US East (N. Virginia) list prices as of 2026-10-03; AWS Price List API).
+About **$1,085 a month** on demand (US East (N. Virginia) list prices as of 2026-10-03; AWS Price List API).
 
 | Period | On demand | With commitments |
 |---|---:|---:|
-| 1 month | $1,071 | – |
-| 6 months | $6,425 | – |
-| 1 year | $12,855 | $12,280 |
-| 3 years | $38,614 | $35,102 |
+| 1 month | $1,085 | – |
+| 6 months | $6,514 | – |
+| 1 year | $13,032 | $12,457 |
+| 3 years | $39,144 | $35,632 |
 
 | Service | Per month |
 |---|---:|
@@ -138,6 +141,7 @@ About **$1,071 a month** on demand (US East (N. Virginia) list prices as of 2026
 | LiteLLM on Amazon ECS (AWS gateway guidance) (LLM gateway (LiteLLM)) | $36.04 |
 | Amazon Bedrock AgentCore Runtime (Agent runtime (LangGraph)) | $30.67 |
 | Application Load Balancer (HTTPS load balancer) | $22.27 |
+| AWS WAF (Web firewall) | $14.73 |
 | AWS KMS (Encryption keys) | $9.67 |
 | Amazon CloudWatch (Logs, metrics, alarms) | $7.50 |
 | Amazon CloudFront (Web front end) | $4.05 |

@@ -26,6 +26,7 @@ Chat assistant that answers from your own documents using retrieval-augmented ge
 | Ship | Release pipeline | `cd-deploy` | AWS CodePipeline | exact | Promotes each build through test and production with approvals and rollback. |
 | Serve | Web front end | `cdn` | Amazon CloudFront | exact | _Generic: Content delivery network that caches content close to users._ |
 | Serve | HTTPS load balancer | `load-balancer` | Application Load Balancer | exact | _Generic: Distributes HTTP traffic across healthy compute instances._ |
+| Serve | Web firewall | `waf` | AWS WAF | exact | Filters bots and common web attacks, such as SQL injection and cross-site scripting, before they reach the app. |
 | Run | Chat API (streaming) | `container-service` | Amazon ECS on AWS Fargate | exact | Streaming responses hold connections for many seconds, which suits containers better than short-lived functions. |
 | Run | LLM + embeddings | `llm-inference` | Amazon Bedrock | exact | Managed models avoid hosting GPUs; pay per token. |
 | Run | Chunk + embed documents | `serverless-function` | AWS Lambda | exact | Runs only when documents change. |
@@ -34,19 +35,24 @@ Chat assistant that answers from your own documents using retrieval-augmented ge
 | Store | Chat history | `key-value-db` | Amazon DynamoDB | exact | _Generic: Serverless key-value / document database with single-digit ms reads._ |
 | Operate | Single sign-on | `identity` | Amazon Cognito | exact | _Generic: User sign-up, sign-in and tokens._ |
 | Operate | Logs, traces, cost alarms | `monitoring` | Amazon CloudWatch | exact | _Generic: Metrics, logs, dashboards and alarms._ |
+| Operate | Credentials | `secrets` | AWS Secrets Manager | exact | Keeps database passwords and API keys out of code and rotates them. |
+| Operate | Encryption keys | `key-management` | AWS KMS | exact | Customer-managed keys encrypt the databases, files and backups, with rotation and a log of every use. |
+| Operate | Audit trail | `audit-logging` | AWS CloudTrail | exact | Records who did what in the cloud account - every console change and data access - in a log nobody can edit. |
 
 ## Workflows
 
 ### Serving a request
 
 1. Employees (browser) → Web front end: load the app through the CDN (HTTPS)
-2. Web front end → HTTPS load balancer: forward API calls
-3. HTTPS load balancer → Chat API (streaming): run the business logic
-4. Chat API (streaming) → Embeddings index: retrieve relevant passages
-5. Chat API (streaming) → LLM + embeddings: generate the answer
-6. Chat API (streaming) → Chat history: read and write items
-7. Chat API (streaming) → Single sign-on: verify the user's sign-in token
-8. Every component → Logs, traces, cost alarms: send logs and metrics
+2. Web front end → Web firewall: forward API calls
+3. Web firewall → HTTPS load balancer: spread requests across healthy instances
+4. HTTPS load balancer → Chat API (streaming): run the business logic
+5. Chat API (streaming) → Embeddings index: retrieve relevant passages
+6. Chat API (streaming) → LLM + embeddings: generate the answer
+7. Chat API (streaming) → Chat history: read and write items
+8. Chat API (streaming) → Single sign-on: verify the user's sign-in token
+9. Chat API (streaming) → Credentials: fetch credentials
+10. Every component → Logs, traces, cost alarms: send logs and metrics
 
 ### Background processing
 
@@ -66,6 +72,7 @@ Chat assistant that answers from your own documents using retrieval-augmented ge
 ## Shared services used
 
 - Chat API (streaming) → Amazon Cognito: verify token
+- Chat API (streaming) → AWS Secrets Manager
 
 ## Trade-offs and alternatives
 
@@ -73,6 +80,9 @@ Chat assistant that answers from your own documents using retrieval-augmented ge
 - **Amazon ECS on AWS Fargate** (Chat API (streaming)): alternatives: Amazon EKS, AWS App Runner
 - **Amazon Bedrock** (LLM + embeddings): alternatives: OpenAI API, Anthropic API (Claude), Hugging Face Inference Endpoints
 - **Amazon OpenSearch Serverless (vector)** (Embeddings index): alternatives: Aurora PostgreSQL with pgvector, Amazon S3 Vectors; Vector search is one feature of a general search engine; a smaller workload may be cheaper on pgvector in the relational database.
+- **AWS WAF** (Web firewall): alternatives: Cloudflare WAF
+- **AWS KMS** (Encryption keys): alternatives: AWS CloudHSM
+- **AWS CloudTrail** (Audit trail): alternatives: CloudTrail Lake; Management events of one trail are free; data events (object reads, function calls, model invocations) are billed per event.
 - **GitHub or GitLab via AWS CodeConnections** (App and infrastructure code): alternatives: AWS CodeCommit; Most teams host code on GitHub or GitLab and connect it to AWS pipelines with CodeConnections. Check AWS CodeCommit's current availability before choosing it.
 - **AWS CodeBuild** (Build and test): alternatives: GitHub Actions
 - **AWS CodePipeline** (Release pipeline): alternatives: AWS CodeDeploy, GitHub Actions
@@ -92,27 +102,31 @@ Chat assistant that answers from your own documents using retrieval-augmented ge
 
 ## Estimated cost
 
-About **$464 a month** on demand (US West (Oregon) list prices as of 2026-10-03; AWS Price List API).
+About **$487 a month** on demand (US West (Oregon) list prices as of 2026-10-03; AWS Price List API).
 
 | Period | On demand | With commitments |
 |---|---:|---:|
-| 1 month | $464 | – |
-| 6 months | $2,787 | – |
-| 1 year | $5,578 | $5,405 |
-| 3 years | $16,783 | $15,615 |
+| 1 month | $487 | – |
+| 6 months | $2,923 | – |
+| 1 year | $5,850 | $5,677 |
+| 3 years | $17,599 | $16,431 |
 
 | Service | Per month |
 |---|---:|
 | Amazon OpenSearch Serverless (vector) (Embeddings index) | $350 |
 | Amazon ECS on AWS Fargate (Chat API (streaming)) | $72.08 |
 | Application Load Balancer (HTTPS load balancer) | $22.27 |
+| AWS WAF (Web firewall) | $12.37 |
 | Amazon Bedrock (LLM + embeddings) | $7.56 |
+| AWS KMS (Encryption keys) | $7.31 |
 | Amazon CloudWatch (Logs, traces, cost alarms) | $5.00 |
 | Amazon CloudFront (Web front end) | $2.30 |
+| AWS Secrets Manager (Credentials) | $2.20 |
 | Amazon S3 (Source documents) | $1.19 |
 | AWS CodeBuild (Build and test) | $1.00 |
 | AWS CodePipeline (Release pipeline) | $1.00 |
 | Amazon DynamoDB (Chat history) | $0.88 |
+| AWS CloudTrail (Audit trail) | $0.79 |
 | Amazon ECR (Container images) | $0.50 |
 | AWS Lambda (Chunk + embed documents) | $0.00 |
 | Amazon Cognito (Single sign-on) | $0.00 |

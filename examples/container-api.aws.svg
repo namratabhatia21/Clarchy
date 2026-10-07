@@ -139,6 +139,18 @@
 <text class="ca-service" x="779" y="980" text-anchor="middle">Amazon CloudWatch</text>
 <text class="ca-label" x="779" y="995" text-anchor="middle">Logs, metrics, alarms</text>
 </g>
+<g class="node" data-id="keys" data-capability="key-management" data-stage="operate">
+<rect class="ca-node-box" x="894" y="910" width="150" height="110" rx="4"/>
+<rect x="945" y="916" width="48" height="48" rx="4" fill="#DD344C"/><text class="ca-badge" x="969" y="944.5" text-anchor="middle">KMS</text>
+<text class="ca-service" x="969" y="980" text-anchor="middle">AWS KMS</text>
+<text class="ca-label" x="969" y="995" text-anchor="middle">Encryption keys</text>
+</g>
+<g class="node" data-id="audit" data-capability="audit-logging" data-stage="operate">
+<rect class="ca-node-box" x="1084" y="910" width="150" height="110" rx="4"/>
+<rect x="1135" y="916" width="48" height="48" rx="4" fill="#DD344C"/><text class="ca-badge" x="1159" y="944.5" text-anchor="middle">CT</text>
+<text class="ca-service" x="1159" y="980" text-anchor="middle">AWS CloudTrail</text>
+<text class="ca-label" x="1159" y="995" text-anchor="middle">Audit trail</text>
+</g>
 <g class="node" data-id="repo" data-capability="source-control" data-stage="code">
 <rect class="ca-node-box" x="514" y="218" width="150" height="110" rx="4"/>
 <rect x="565" y="224" width="48" height="48" rx="4" fill="#3B48CC"/><text class="ca-badge" x="589" y="252.5" text-anchor="middle">GIT</text>

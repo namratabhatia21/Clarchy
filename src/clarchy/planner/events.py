@@ -22,6 +22,7 @@ STAGES = {
     "read": "Read the requirements",
     "understand": "Understand what's needed",
     "design": "Design the architecture",
+    "security": "Add the security baseline",
     "toolchain": "Add build and deploy",
     "workflows": "Describe the workflows",
     "map": "Map to every cloud",

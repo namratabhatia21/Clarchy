@@ -24,19 +24,23 @@ Streams application events into a data lake, transforms them on a schedule and s
 | Build | Build and test | `ci-build` | Azure Pipelines | exact | Builds and tests each commit, then packages the release. |
 | Ship | Release pipeline | `cd-deploy` | Azure Pipelines (release stages) | exact | Promotes each build through test and production with approvals and rollback. |
 | Serve | Event collector | `api-gateway` | Azure API Management | exact | _Generic: Managed HTTP API front door with auth, throttling and routing._ |
+| Serve | Web firewall | `waf` | Azure Web Application Firewall | exact | Filters bots and common web attacks, such as SQL injection and cross-site scripting, before they reach the app. |
 | Integrate | Event stream | `stream` | Azure Event Hubs | exact | Ordered, replayable ingestion that absorbs peaks and lets several consumers read the same data. |
 | Integrate | Nightly transforms | `batch-etl` | Azure Data Factory | close | Managed Spark jobs to clean and partition data without running a cluster. |
 | Store | Data lake (raw + curated) | `object-storage` | Azure Blob Storage | exact | Cheapest durable storage for large, growing data; lifecycle rules move old data to colder tiers. |
 | Store | Reporting warehouse | `data-warehouse` | Microsoft Fabric Data Warehouse | close | Fast SQL for dashboards; serverless billing suits a few analysts working office hours. |
 | Operate | Pipeline monitoring | `monitoring` | Azure Monitor + Application Insights | exact | _Generic: Metrics, logs, dashboards and alarms._ |
+| Operate | Encryption keys | `key-management` | Azure Key Vault (keys) | exact | Customer-managed keys encrypt the databases, files and backups, with rotation and a log of every use. |
+| Operate | Audit trail | `audit-logging` | Azure Monitor activity log + Log Analytics | exact | Records who did what in the cloud account - every console change and data access - in a log nobody can edit. |
 
 ## Workflows
 
 ### Serving a request
 
-1. Product apps → Event collector: send events
-2. Event collector → Event stream: append to the event stream
-3. Every component → Pipeline monitoring: send logs and metrics
+1. Product apps → Web firewall: send events
+2. Web firewall → Event collector: authenticate, throttle and route the call
+3. Event collector → Event stream: append to the event stream
+4. Every component → Pipeline monitoring: send logs and metrics
 
 ### Data pipeline
 
@@ -56,6 +60,9 @@ Streams application events into a data lake, transforms them on a schedule and s
 
 - **Azure Data Factory** (Nightly transforms): alternatives: Azure Databricks, Microsoft Fabric; Data Factory orchestrates and moves data; heavy transformations usually run in Databricks or Fabric Spark.
 - **Microsoft Fabric Data Warehouse** (Reporting warehouse): alternatives: Azure Synapse Analytics; Fabric is an analytics platform billed by reserved capacity, not per query or per compute-second.
+- **Azure Web Application Firewall** (Web firewall): alternatives: Cloudflare WAF; Runs on Azure Front Door or Application Gateway rather than as a separate service.
+- **Azure Key Vault (keys)** (Encryption keys): alternatives: Azure Managed HSM
+- **Azure Monitor activity log + Log Analytics** (Audit trail): alternatives: Microsoft Sentinel; The activity log is kept 90 days for free; longer retention goes to a Log Analytics workspace or storage.
 - **Azure Repos** (App and infrastructure code): alternatives: GitHub
 - **Azure Pipelines** (Build and test): alternatives: GitHub Actions
 - **Azure Pipelines (release stages)** (Release pipeline): alternatives: GitHub Actions environments; The same Azure Pipelines definition usually builds and deploys.
@@ -72,19 +79,22 @@ Streams application events into a data lake, transforms them on a schedule and s
 
 ## Estimated cost
 
-About **$1,535 a month** on demand (Germany West Central list prices as of 2026-10-03; Azure Retail Prices API).
+About **$2,376 a month** on demand (Germany West Central list prices as of 2026-10-03; Azure Retail Prices API).
 
 | Period | On demand | With commitments |
 |---|---:|---:|
-| 1 month | $1,535 | – |
-| 6 months | $9,296 | – |
-| 1 year | $18,804 | – |
-| 3 years | $58,953 | – |
+| 1 month | $2,376 | – |
+| 6 months | $14,346 | – |
+| 1 year | $28,904 | – |
+| 3 years | $89,252 | – |
 
 | Service | Per month |
 |---|---:|
 | Azure API Management (Event collector) | $1,046 |
+| Azure Monitor activity log + Log Analytics (Audit trail) | $354 |
 | Microsoft Fabric Data Warehouse (Reporting warehouse) | $333 |
+| Azure Web Application Firewall (Web firewall) | $247 |
+| Azure Key Vault (keys) (Encryption keys) | $242 |
 | Azure Data Factory (Nightly transforms) | $63.99 |
 | Azure Blob Storage (Data lake (raw + curated)) | $42.11 |
 | Azure Event Hubs (Event stream) | $32.94 |

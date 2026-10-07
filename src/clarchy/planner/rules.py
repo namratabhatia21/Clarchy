@@ -15,6 +15,7 @@ import re
 from dataclasses import dataclass, field
 
 from clarchy.delivery import add_delivery
+from clarchy.security import add_security
 from clarchy.spec import ArchitectureSpec, Component, Edge, Provenance, Requirements
 from clarchy.workflows import generate_workflows
 
@@ -1145,6 +1146,6 @@ def build_spec(plan: RulesPlan, source: str | None = None) -> ArchitectureSpec:
 
 
 def plan_with_rules(text: str, source: str | None = None) -> ArchitectureSpec:
-    """The complete rule-based design: runtime, toolchain and workflows."""
-    spec = add_delivery(build_spec(analyse(text), source))
+    """The complete rule-based design: runtime, security baseline, toolchain and workflows."""
+    spec = add_delivery(add_security(build_spec(analyse(text), source)))
     return spec.model_copy(update={"workflows": generate_workflows(spec)})

@@ -33,6 +33,8 @@ Always-on containerised web API with a relational database and cache, for steady
 | Store | Uploads | `object-storage` | Amazon S3 | exact | _Generic: Durable storage for files and blobs._ |
 | Operate | DB credentials | `secrets` | AWS Secrets Manager | exact | Rotated credentials instead of passwords in environment files. |
 | Operate | Logs, metrics, alarms | `monitoring` | Amazon CloudWatch | exact | _Generic: Metrics, logs, dashboards and alarms._ |
+| Operate | Encryption keys | `key-management` | AWS KMS | exact | Customer-managed keys encrypt the databases, files and backups, with rotation and a log of every use. |
+| Operate | Audit trail | `audit-logging` | AWS CloudTrail | exact | Records who did what in the cloud account - every console change and data access - in a log nobody can edit. |
 
 ## Workflows
 
@@ -67,6 +69,8 @@ Always-on containerised web API with a relational database and cache, for steady
 - **AWS WAF** (Web firewall): alternatives: Cloudflare WAF
 - **Amazon ECS on AWS Fargate** (API containers): alternatives: Amazon EKS, AWS App Runner
 - **Amazon RDS for PostgreSQL** (PostgreSQL): alternatives: Amazon Aurora PostgreSQL
+- **AWS KMS** (Encryption keys): alternatives: AWS CloudHSM
+- **AWS CloudTrail** (Audit trail): alternatives: CloudTrail Lake; Management events of one trail are free; data events (object reads, function calls, model invocations) are billed per event.
 - **GitHub or GitLab via AWS CodeConnections** (App and infrastructure code): alternatives: AWS CodeCommit; Most teams host code on GitHub or GitLab and connect it to AWS pipelines with CodeConnections. Check AWS CodeCommit's current availability before choosing it.
 - **AWS CodeBuild** (Build and test): alternatives: GitHub Actions
 - **AWS CodePipeline** (Release pipeline): alternatives: AWS CodeDeploy, GitHub Actions
@@ -85,22 +89,24 @@ Always-on containerised web API with a relational database and cache, for steady
 
 ## Estimated cost
 
-About **$606 a month** on demand (Europe (Ireland) list prices as of 2026-10-03; AWS Price List API).
+About **$686 a month** on demand (Europe (Ireland) list prices as of 2026-10-03; AWS Price List API).
 
 | Period | On demand | With commitments |
 |---|---:|---:|
-| 1 month | $606 | – |
-| 6 months | $3,640 | – |
-| 1 year | $7,292 | $6,043 |
-| 3 years | $22,025 | $14,687 |
+| 1 month | $686 | – |
+| 6 months | $4,123 | – |
+| 1 year | $8,259 | $7,010 |
+| 3 years | $24,927 | $17,589 |
 
 | Service | Per month |
 |---|---:|
 | Amazon RDS for PostgreSQL (PostgreSQL) | $322 |
 | Amazon ECS on AWS Fargate (API containers) | $108 |
 | Amazon ElastiCache (Redis OSS / Valkey) (Session + query cache) | $79.42 |
+| AWS KMS (Encryption keys) | $61.70 |
 | AWS WAF (Web firewall) | $40.00 |
 | Application Load Balancer (HTTPS load balancer) | $24.24 |
+| AWS CloudTrail (Audit trail) | $18.92 |
 | Amazon CloudWatch (Logs, metrics, alarms) | $14.25 |
 | Amazon S3 (Uploads) | $7.03 |
 | AWS Secrets Manager (DB credentials) | $6.73 |

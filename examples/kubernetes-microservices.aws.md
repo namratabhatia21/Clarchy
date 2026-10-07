@@ -42,6 +42,8 @@ Containerised microservices on a managed Kubernetes cluster, with queue-driven w
 | Operate | Customer accounts | `identity` | Amazon Cognito | exact | _Generic: User sign-up, sign-in and tokens._ |
 | Operate | Service credentials | `secrets` | AWS Secrets Manager | exact | _Generic: Stores and rotates credentials._ |
 | Operate | Logs, metrics, traces | `monitoring` | Amazon CloudWatch | exact | _Generic: Metrics, logs, dashboards and alarms._ |
+| Operate | Encryption keys | `key-management` | AWS KMS | exact | Customer-managed keys encrypt the databases, files and backups, with rotation and a log of every use. |
+| Operate | Audit trail | `audit-logging` | AWS CloudTrail | exact | Records who did what in the cloud account - every console change and data access - in a log nobody can edit. |
 
 ## Workflows
 
@@ -87,6 +89,8 @@ Containerised microservices on a managed Kubernetes cluster, with queue-driven w
 - **Amazon EKS** (API microservices): alternatives: EKS Auto Mode
 - **Amazon EKS** (Order workers): alternatives: EKS Auto Mode
 - **Amazon RDS for PostgreSQL** (Orders and catalogue): alternatives: Amazon Aurora PostgreSQL
+- **AWS KMS** (Encryption keys): alternatives: AWS CloudHSM
+- **AWS CloudTrail** (Audit trail): alternatives: CloudTrail Lake; Management events of one trail are free; data events (object reads, function calls, model invocations) are billed per event.
 - **GitHub or GitLab via AWS CodeConnections** (App and infrastructure code): alternatives: AWS CodeCommit; Most teams host code on GitHub or GitLab and connect it to AWS pipelines with CodeConnections. Check AWS CodeCommit's current availability before choosing it.
 - **AWS CodeBuild** (Build and test): alternatives: GitHub Actions
 - **AWS CodePipeline** (GitOps release): alternatives: AWS CodeDeploy, GitHub Actions
@@ -109,14 +113,14 @@ Containerised microservices on a managed Kubernetes cluster, with queue-driven w
 
 ## Estimated cost
 
-About **$2,309 a month** on demand (Europe (Ireland) list prices as of 2026-10-03; AWS Price List API).
+About **$2,566 a month** on demand (Europe (Ireland) list prices as of 2026-10-03; AWS Price List API).
 
 | Period | On demand | With commitments |
 |---|---:|---:|
-| 1 month | $2,309 | – |
-| 6 months | $13,861 | – |
-| 1 year | $27,742 | $25,440 |
-| 3 years | $83,474 | $71,008 |
+| 1 month | $2,566 | – |
+| 6 months | $15,404 | – |
+| 1 year | $30,829 | $28,527 |
+| 3 years | $92,735 | $80,268 |
 
 | Service | Per month |
 |---|---:|
@@ -124,9 +128,11 @@ About **$2,309 a month** on demand (Europe (Ireland) list prices as of 2026-10-0
 | Amazon RDS for PostgreSQL (Orders and catalogue) | $348 |
 | Amazon EKS (API microservices) | $206 |
 | Amazon ElastiCache (Redis OSS / Valkey) (Sessions and hot catalogue) | $203 |
+| AWS KMS (Encryption keys) | $194 |
 | AWS WAF (Web firewall) | $190 |
 | Amazon EKS (Order workers) | $133 |
 | Amazon CloudWatch (Logs, metrics, traces) | $65.55 |
+| AWS CloudTrail (Audit trail) | $63.07 |
 | Amazon SQS (Order queue) | $47.60 |
 | Application Load Balancer (Cluster ingress) | $35.92 |
 | AWS Secrets Manager (Service credentials) | $17.77 |

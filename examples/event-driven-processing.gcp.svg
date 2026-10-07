@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="ca-diagram ca-gcp" width="1530" height="888" viewBox="0 0 1530 888" role="img" data-body-top="80" data-body-bottom="860" data-drawing-bottom="726" aria-label="Event-driven processing on Google Cloud">
+<svg xmlns="http://www.w3.org/2000/svg" class="ca-diagram ca-gcp" width="1820" height="912" viewBox="0 0 1820 912" role="img" data-body-top="80" data-body-bottom="884" data-drawing-bottom="726" aria-label="Event-driven processing on Google Cloud">
 <style>.ca-gcp{font-family:'Google Sans', Roboto, 'Helvetica Neue', Arial, sans-serif}
 .ca-gcp .ca-bg{fill:#ffffff}
 .ca-gcp .ca-title{font-size:18px;font-weight:700;fill:#202124}
@@ -25,149 +25,181 @@
 .ca-gcp .ca-group-vpc-label{fill:#1967D2;font-weight:600}
 .ca-gcp .ca-group-generic{fill:#F8F9FA;stroke:#DADCE0;stroke-dasharray:4 3}
 .ca-gcp .ca-group-generic-label{fill:#5F6368;font-weight:600}</style>
-<rect class="ca-bg" width="1530" height="888"/>
+<rect class="ca-bg" width="1820" height="912"/>
 <text class="ca-title" x="24" y="36">Event-driven processing on Google Cloud</text>
 <text class="ca-subtitle" x="24" y="56">Uploads and events trigger asynchronous processing through a queue and a workflow, so slow jobs never block users.</text>
-<rect class="ca-group ca-group-cloud" x="314" y="104" width="1192" height="614" rx="8"/>
+<rect class="ca-group ca-group-cloud" x="314" y="104" width="1482" height="614" rx="8"/>
 <text class="ca-group-label ca-group-cloud-label" x="326" y="129">Google Cloud</text>
-<rect class="ca-group ca-group-region" x="336" y="146" width="1148" height="550" rx="8"/>
-<text class="ca-group-label ca-group-region-label" x="348" y="171">Region · Mumbai (asia-south1)</text>
-<rect class="ca-group ca-group-generic" x="350" y="188" width="1120" height="104" rx="8"/>
-<text class="ca-group-label ca-group-generic-label" x="362" y="213">Build and deploy</text>
-<rect class="ca-group ca-group-generic" x="350" y="570" width="1120" height="104" rx="8"/>
-<text class="ca-group-label ca-group-generic-label" x="362" y="595">Shared services</text>
-<path class="ca-edge" data-from="producers" data-to="api" d="M230,431 L352,431"/>
-<polygon class="ca-arrow" data-from="producers" data-to="api" points="358,431 349,426.5 349,435.5"/>
-<path class="ca-edge" data-from="api" data-to="ingest" d="M564,431 L606,431 L606,390 L642,390"/>
-<polygon class="ca-arrow" data-from="api" data-to="ingest" points="648,390 639,385.5 639,394.5"/>
-<path class="ca-edge" data-from="ingest" data-to="raw" d="M854,395 L891.1,395 L891.1,385 L1250,385"/>
-<polygon class="ca-arrow" data-from="ingest" data-to="raw" points="1256,385 1247,380.5 1247,389.5"/>
-<path class="ca-edge" data-from="ingest" data-to="queue" d="M854,385 L878.6,385 L878.6,349 L960,349"/>
-<polygon class="ca-arrow" data-from="ingest" data-to="queue" points="966,349 957,344.5 957,353.5"/>
-<path class="ca-edge" data-from="queue" data-to="workflow" d="M1069,380 L1069,394"/>
-<polygon class="ca-arrow" data-from="queue" data-to="workflow" points="1069,400 1064.5,391 1073.5,391"/>
-<path class="ca-edge" data-from="workflow" data-to="workers" d="M966,431 L916.3,431 L916.3,467 L860,467"/>
-<polygon class="ca-arrow" data-from="workflow" data-to="workers" points="854,467 863,462.5 863,471.5"/>
-<path class="ca-edge" data-from="workers" data-to="raw" d="M854,457 L903.7,457 L903.7,395 L1250,395"/>
-<polygon class="ca-arrow" data-from="workers" data-to="raw" points="1256,395 1247,390.5 1247,399.5"/>
-<path class="ca-edge" data-from="workers" data-to="state" d="M854,477 L928.9,477 L928.9,472 L1250,472"/>
-<polygon class="ca-arrow" data-from="workers" data-to="state" points="1256,472 1247,467.5 1247,476.5"/>
-<path class="ca-edge" data-from="workers" data-to="events" d="M854,487 L941.4,487 L941.4,513 L960,513"/>
-<polygon class="ca-arrow" data-from="workers" data-to="events" points="966,513 957,508.5 957,517.5"/>
-<text class="ca-edge-label" data-from="workers" data-to="events" x="897.7" y="480" text-anchor="middle">job done</text>
-<path class="ca-edge" data-from="repo" data-to="build" d="M570,249 L604,249"/>
-<polygon class="ca-arrow" data-from="repo" data-to="build" points="610,249 601,244.5 601,253.5"/>
-<text class="ca-edge-label" data-from="repo" data-to="build" x="590" y="242" text-anchor="middle">push</text>
-<path class="ca-edge" data-from="build" data-to="deploy" d="M816,249 L850,249"/>
-<polygon class="ca-arrow" data-from="build" data-to="deploy" points="856,249 847,244.5 847,253.5"/>
-<text class="ca-edge-label" data-from="build" data-to="deploy" x="836" y="242" text-anchor="middle">artifact</text>
-<path class="ca-edge" data-from="deploy" data-to="infra-code" d="M1062,249 L1096,249"/>
-<polygon class="ca-arrow" data-from="deploy" data-to="infra-code" points="1102,249 1093,244.5 1093,253.5"/>
-<text class="ca-edge-label" data-from="deploy" data-to="infra-code" x="1082" y="242" text-anchor="middle">applies</text>
+<rect class="ca-group ca-group-region" x="626" y="146" width="1148" height="550" rx="8"/>
+<text class="ca-group-label ca-group-region-label" x="638" y="171">Region · Mumbai (asia-south1)</text>
+<rect class="ca-group ca-group-generic" x="640" y="188" width="1120" height="104" rx="8"/>
+<text class="ca-group-label ca-group-generic-label" x="652" y="213">Build and deploy</text>
+<rect class="ca-group ca-group-generic" x="640" y="570" width="1120" height="104" rx="8"/>
+<text class="ca-group-label ca-group-generic-label" x="652" y="595">Shared services</text>
+<path class="ca-edge" data-from="producers" data-to="firewall" d="M230,431 L330,431"/>
+<polygon class="ca-arrow" data-from="producers" data-to="firewall" points="336,431 327,426.5 327,435.5"/>
+<path class="ca-edge" data-from="api" data-to="ingest" d="M854,431 L896,431 L896,390 L932,390"/>
+<polygon class="ca-arrow" data-from="api" data-to="ingest" points="938,390 929,385.5 929,394.5"/>
+<path class="ca-edge" data-from="ingest" data-to="raw" d="M1144,395 L1181.1,395 L1181.1,385 L1540,385"/>
+<polygon class="ca-arrow" data-from="ingest" data-to="raw" points="1546,385 1537,380.5 1537,389.5"/>
+<path class="ca-edge" data-from="ingest" data-to="queue" d="M1144,385 L1168.6,385 L1168.6,349 L1250,349"/>
+<polygon class="ca-arrow" data-from="ingest" data-to="queue" points="1256,349 1247,344.5 1247,353.5"/>
+<path class="ca-edge" data-from="queue" data-to="workflow" d="M1359,380 L1359,394"/>
+<polygon class="ca-arrow" data-from="queue" data-to="workflow" points="1359,400 1354.5,391 1363.5,391"/>
+<path class="ca-edge" data-from="workflow" data-to="workers" d="M1256,431 L1206.3,431 L1206.3,467 L1150,467"/>
+<polygon class="ca-arrow" data-from="workflow" data-to="workers" points="1144,467 1153,462.5 1153,471.5"/>
+<path class="ca-edge" data-from="workers" data-to="raw" d="M1144,457 L1193.7,457 L1193.7,395 L1540,395"/>
+<polygon class="ca-arrow" data-from="workers" data-to="raw" points="1546,395 1537,390.5 1537,399.5"/>
+<path class="ca-edge" data-from="workers" data-to="state" d="M1144,477 L1218.9,477 L1218.9,472 L1540,472"/>
+<polygon class="ca-arrow" data-from="workers" data-to="state" points="1546,472 1537,467.5 1537,476.5"/>
+<path class="ca-edge" data-from="workers" data-to="events" d="M1144,487 L1231.4,487 L1231.4,513 L1250,513"/>
+<polygon class="ca-arrow" data-from="workers" data-to="events" points="1256,513 1247,508.5 1247,517.5"/>
+<text class="ca-edge-label" data-from="workers" data-to="events" x="1187.7" y="480" text-anchor="middle">job done</text>
+<path class="ca-edge" data-from="firewall" data-to="api" d="M542,431 L642,431"/>
+<polygon class="ca-arrow" data-from="firewall" data-to="api" points="648,431 639,426.5 639,435.5"/>
+<path class="ca-edge" data-from="repo" data-to="build" d="M860,249 L894,249"/>
+<polygon class="ca-arrow" data-from="repo" data-to="build" points="900,249 891,244.5 891,253.5"/>
+<text class="ca-edge-label" data-from="repo" data-to="build" x="880" y="242" text-anchor="middle">push</text>
+<path class="ca-edge" data-from="build" data-to="deploy" d="M1106,249 L1140,249"/>
+<polygon class="ca-arrow" data-from="build" data-to="deploy" points="1146,249 1137,244.5 1137,253.5"/>
+<text class="ca-edge-label" data-from="build" data-to="deploy" x="1126" y="242" text-anchor="middle">artifact</text>
+<path class="ca-edge" data-from="deploy" data-to="infra-code" d="M1352,249 L1386,249"/>
+<polygon class="ca-arrow" data-from="deploy" data-to="infra-code" points="1392,249 1383,244.5 1383,253.5"/>
+<text class="ca-edge-label" data-from="deploy" data-to="infra-code" x="1372" y="242" text-anchor="middle">applies</text>
 <g class="node" data-id="producers" data-capability="client" data-stage="users">
 <rect class="ca-node-box" x="24" y="400" width="206" height="62" rx="6"/>
 <g fill="#5F6368"><circle cx="52" cy="423.4" r="6.4"/><path d="M39.8,447 Q39.8,432.6 52,432.6 Q64.2,432.6 64.2,447 Z"/></g>
 <text class="ca-service" x="78" y="435">Apps and partners</text>
 </g>
 <g class="node" data-id="api" data-capability="api-gateway" data-stage="serve">
-<rect class="ca-node-box" x="358" y="400" width="206" height="62" rx="6"/>
-<rect x="370" y="415" width="32" height="32" rx="4" fill="#C5221F"/><text class="ca-badge" x="386" y="435.5" text-anchor="middle">APIG</text>
-<text class="ca-service" x="412" y="425">API Gateway</text>
-<text class="ca-label" x="412" y="440">Ingest API</text>
-<text class="ca-fidelity" x="558" y="456" text-anchor="end">close</text>
+<rect class="ca-node-box" x="648" y="400" width="206" height="62" rx="6"/>
+<rect x="660" y="415" width="32" height="32" rx="4" fill="#C5221F"/><text class="ca-badge" x="676" y="435.5" text-anchor="middle">APIG</text>
+<text class="ca-service" x="702" y="425">API Gateway</text>
+<text class="ca-label" x="702" y="440">Ingest API</text>
+<text class="ca-fidelity" x="848" y="456" text-anchor="end">close</text>
 </g>
 <g class="node" data-id="ingest" data-capability="serverless-function" data-stage="run">
-<rect class="ca-node-box" x="648" y="359" width="206" height="62" rx="6"/>
-<rect x="660" y="374" width="32" height="32" rx="4" fill="#1967D2"/><text class="ca-badge" x="676" y="394.5" text-anchor="middle">FN</text>
-<text class="ca-service" x="702" y="384">Cloud Run functions</text>
-<text class="ca-label" x="702" y="399">Validate + enqueue</text>
+<rect class="ca-node-box" x="938" y="359" width="206" height="62" rx="6"/>
+<rect x="950" y="374" width="32" height="32" rx="4" fill="#1967D2"/><text class="ca-badge" x="966" y="394.5" text-anchor="middle">FN</text>
+<text class="ca-service" x="992" y="384">Cloud Run functions</text>
+<text class="ca-label" x="992" y="399">Validate + enqueue</text>
 </g>
 <g class="node" data-id="queue" data-capability="message-queue" data-stage="integrate">
-<rect class="ca-node-box" x="966" y="318" width="206" height="62" rx="6"/>
-<rect x="978" y="333" width="32" height="32" rx="4" fill="#C5221F"/><text class="ca-badge" x="994" y="353.5" text-anchor="middle">PS</text>
-<text class="ca-service" x="1020" y="343">Pub/Sub</text>
-<text class="ca-label" x="1020" y="358">Job queue</text>
-<text class="ca-fidelity" x="1166" y="374" text-anchor="end">close</text>
+<rect class="ca-node-box" x="1256" y="318" width="206" height="62" rx="6"/>
+<rect x="1268" y="333" width="32" height="32" rx="4" fill="#C5221F"/><text class="ca-badge" x="1284" y="353.5" text-anchor="middle">PS</text>
+<text class="ca-service" x="1310" y="343">Pub/Sub</text>
+<text class="ca-label" x="1310" y="358">Job queue</text>
+<text class="ca-fidelity" x="1456" y="374" text-anchor="end">close</text>
 </g>
 <g class="node" data-id="events" data-capability="event-bus" data-stage="integrate">
-<rect class="ca-node-box" x="966" y="482" width="206" height="62" rx="6"/>
-<rect x="978" y="497" width="32" height="32" rx="4" fill="#C5221F"/><text class="ca-badge" x="994" y="517.5" text-anchor="middle">EA</text>
-<text class="ca-service" x="1020" y="507">Eventarc</text>
-<text class="ca-label" x="1020" y="522">Domain events</text>
-<text class="ca-fidelity" x="1166" y="538" text-anchor="end">close</text>
+<rect class="ca-node-box" x="1256" y="482" width="206" height="62" rx="6"/>
+<rect x="1268" y="497" width="32" height="32" rx="4" fill="#C5221F"/><text class="ca-badge" x="1284" y="517.5" text-anchor="middle">EA</text>
+<text class="ca-service" x="1310" y="507">Eventarc</text>
+<text class="ca-label" x="1310" y="522">Domain events</text>
+<text class="ca-fidelity" x="1456" y="538" text-anchor="end">close</text>
 </g>
 <g class="node" data-id="workflow" data-capability="workflow" data-stage="integrate">
-<rect class="ca-node-box" x="966" y="400" width="206" height="62" rx="6"/>
-<rect x="978" y="415" width="32" height="32" rx="4" fill="#C5221F"/><text class="ca-badge" x="994" y="435.5" text-anchor="middle">WF</text>
-<text class="ca-service" x="1020" y="425">Workflows</text>
-<text class="ca-label" x="1020" y="440">Processing steps</text>
+<rect class="ca-node-box" x="1256" y="400" width="206" height="62" rx="6"/>
+<rect x="1268" y="415" width="32" height="32" rx="4" fill="#C5221F"/><text class="ca-badge" x="1284" y="435.5" text-anchor="middle">WF</text>
+<text class="ca-service" x="1310" y="425">Workflows</text>
+<text class="ca-label" x="1310" y="440">Processing steps</text>
 </g>
 <g class="node" data-id="workers" data-capability="serverless-function" data-stage="run">
-<rect class="ca-node-box" x="648" y="441" width="206" height="62" rx="6"/>
-<rect x="660" y="456" width="32" height="32" rx="4" fill="#1967D2"/><text class="ca-badge" x="676" y="476.5" text-anchor="middle">FN</text>
-<text class="ca-service" x="702" y="466">Cloud Run functions</text>
-<text class="ca-label" x="702" y="481">Workers</text>
+<rect class="ca-node-box" x="938" y="441" width="206" height="62" rx="6"/>
+<rect x="950" y="456" width="32" height="32" rx="4" fill="#1967D2"/><text class="ca-badge" x="966" y="476.5" text-anchor="middle">FN</text>
+<text class="ca-service" x="992" y="466">Cloud Run functions</text>
+<text class="ca-label" x="992" y="481">Workers</text>
 </g>
 <g class="node" data-id="raw" data-capability="object-storage" data-stage="store">
-<rect class="ca-node-box" x="1256" y="359" width="206" height="62" rx="6"/>
-<rect x="1268" y="374" width="32" height="32" rx="4" fill="#E37400"/><text class="ca-badge" x="1284" y="394.5" text-anchor="middle">GCS</text>
-<text class="ca-service" x="1310" y="384">Cloud Storage</text>
-<text class="ca-label" x="1310" y="399">Raw + processed files</text>
+<rect class="ca-node-box" x="1546" y="359" width="206" height="62" rx="6"/>
+<rect x="1558" y="374" width="32" height="32" rx="4" fill="#E37400"/><text class="ca-badge" x="1574" y="394.5" text-anchor="middle">GCS</text>
+<text class="ca-service" x="1600" y="384">Cloud Storage</text>
+<text class="ca-label" x="1600" y="399">Raw + processed files</text>
 </g>
 <g class="node" data-id="state" data-capability="key-value-db" data-stage="store">
-<rect class="ca-node-box" x="1256" y="441" width="206" height="62" rx="6"/>
-<rect x="1268" y="456" width="32" height="32" rx="4" fill="#1A73E8"/><text class="ca-badge" x="1284" y="476.5" text-anchor="middle">FS</text>
-<text class="ca-service" x="1310" y="466">Firestore</text>
-<text class="ca-label" x="1310" y="481">Job status</text>
-<text class="ca-fidelity" x="1456" y="497" text-anchor="end">close</text>
+<rect class="ca-node-box" x="1546" y="441" width="206" height="62" rx="6"/>
+<rect x="1558" y="456" width="32" height="32" rx="4" fill="#1A73E8"/><text class="ca-badge" x="1574" y="476.5" text-anchor="middle">FS</text>
+<text class="ca-service" x="1600" y="466">Firestore</text>
+<text class="ca-label" x="1600" y="481">Job status</text>
+<text class="ca-fidelity" x="1746" y="497" text-anchor="end">close</text>
 </g>
 <g class="node" data-id="logs" data-capability="monitoring" data-stage="operate">
-<rect class="ca-node-box" x="364" y="600" width="206" height="62" rx="6"/>
-<rect x="376" y="615" width="32" height="32" rx="4" fill="#B06000"/><text class="ca-badge" x="392" y="635.5" text-anchor="middle">MON</text>
-<text class="ca-service" x="418" y="618">Cloud Monitoring + Cloud</text>
-<text class="ca-service" x="418" y="632">Logging</text>
-<text class="ca-label" x="418" y="647">Logs, metrics, alarms</text>
+<rect class="ca-node-box" x="654" y="600" width="206" height="62" rx="6"/>
+<rect x="666" y="615" width="32" height="32" rx="4" fill="#B06000"/><text class="ca-badge" x="682" y="635.5" text-anchor="middle">MON</text>
+<text class="ca-service" x="708" y="618">Cloud Monitoring + Cloud</text>
+<text class="ca-service" x="708" y="632">Logging</text>
+<text class="ca-label" x="708" y="647">Logs, metrics, alarms</text>
+</g>
+<g class="node" data-id="firewall" data-capability="waf" data-stage="serve">
+<rect class="ca-node-box" x="336" y="400" width="206" height="62" rx="6"/>
+<rect x="348" y="415" width="32" height="32" rx="4" fill="#D93025"/><text class="ca-badge" x="364" y="435.5" text-anchor="middle">ARM</text>
+<text class="ca-service" x="390" y="425">Google Cloud Armor</text>
+<text class="ca-label" x="390" y="440">Web firewall</text>
+</g>
+<g class="node" data-id="secrets" data-capability="secrets" data-stage="operate">
+<rect class="ca-node-box" x="900" y="600" width="206" height="62" rx="6"/>
+<rect x="912" y="615" width="32" height="32" rx="4" fill="#D93025"/><text class="ca-badge" x="928" y="635.5" text-anchor="middle">SM</text>
+<text class="ca-service" x="954" y="625">Secret Manager</text>
+<text class="ca-label" x="954" y="640">Credentials</text>
+</g>
+<g class="node" data-id="keys" data-capability="key-management" data-stage="operate">
+<rect class="ca-node-box" x="1146" y="600" width="206" height="62" rx="6"/>
+<rect x="1158" y="615" width="32" height="32" rx="4" fill="#D93025"/><text class="ca-badge" x="1174" y="635.5" text-anchor="middle">KMS</text>
+<text class="ca-service" x="1200" y="625">Cloud KMS</text>
+<text class="ca-label" x="1200" y="640">Encryption keys</text>
+</g>
+<g class="node" data-id="audit" data-capability="audit-logging" data-stage="operate">
+<rect class="ca-node-box" x="1392" y="600" width="206" height="62" rx="6"/>
+<rect x="1404" y="615" width="32" height="32" rx="4" fill="#D93025"/><text class="ca-badge" x="1420" y="635.5" text-anchor="middle">AUD</text>
+<text class="ca-service" x="1446" y="625">Cloud Audit Logs</text>
+<text class="ca-label" x="1446" y="640">Audit trail</text>
 </g>
 <g class="node" data-id="repo" data-capability="source-control" data-stage="code">
-<rect class="ca-node-box" x="364" y="218" width="206" height="62" rx="6"/>
-<rect x="376" y="233" width="32" height="32" rx="4" fill="#137333"/><text class="ca-badge" x="392" y="253.5" text-anchor="middle">SSM</text>
-<text class="ca-service" x="418" y="243">Secure Source Manager</text>
-<text class="ca-label" x="418" y="258">App and infrastructure code</text>
+<rect class="ca-node-box" x="654" y="218" width="206" height="62" rx="6"/>
+<rect x="666" y="233" width="32" height="32" rx="4" fill="#137333"/><text class="ca-badge" x="682" y="253.5" text-anchor="middle">SSM</text>
+<text class="ca-service" x="708" y="243">Secure Source Manager</text>
+<text class="ca-label" x="708" y="258">App and infrastructure code</text>
 </g>
 <g class="node" data-id="build" data-capability="ci-build" data-stage="build">
-<rect class="ca-node-box" x="610" y="218" width="206" height="62" rx="6"/>
-<rect x="622" y="233" width="32" height="32" rx="4" fill="#137333"/><text class="ca-badge" x="638" y="253.5" text-anchor="middle">CB</text>
-<text class="ca-service" x="664" y="243">Cloud Build</text>
-<text class="ca-label" x="664" y="258">Build and test</text>
+<rect class="ca-node-box" x="900" y="218" width="206" height="62" rx="6"/>
+<rect x="912" y="233" width="32" height="32" rx="4" fill="#137333"/><text class="ca-badge" x="928" y="253.5" text-anchor="middle">CB</text>
+<text class="ca-service" x="954" y="243">Cloud Build</text>
+<text class="ca-label" x="954" y="258">Build and test</text>
 </g>
 <g class="node" data-id="deploy" data-capability="cd-deploy" data-stage="ship">
-<rect class="ca-node-box" x="856" y="218" width="206" height="62" rx="6"/>
-<rect x="868" y="233" width="32" height="32" rx="4" fill="#137333"/><text class="ca-badge" x="884" y="253.5" text-anchor="middle">CD</text>
-<text class="ca-service" x="910" y="243">Cloud Deploy</text>
-<text class="ca-label" x="910" y="258">Release pipeline</text>
+<rect class="ca-node-box" x="1146" y="218" width="206" height="62" rx="6"/>
+<rect x="1158" y="233" width="32" height="32" rx="4" fill="#137333"/><text class="ca-badge" x="1174" y="253.5" text-anchor="middle">CD</text>
+<text class="ca-service" x="1200" y="243">Cloud Deploy</text>
+<text class="ca-label" x="1200" y="258">Release pipeline</text>
 </g>
 <g class="node" data-id="infra-code" data-capability="iac" data-stage="code">
-<rect class="ca-node-box" x="1102" y="218" width="206" height="62" rx="6"/>
-<rect x="1114" y="233" width="32" height="32" rx="4" fill="#B06000"/><text class="ca-badge" x="1130" y="253.5" text-anchor="middle">IM</text>
-<text class="ca-service" x="1156" y="236">Infrastructure Manager</text>
-<text class="ca-service" x="1156" y="250">(Terraform)</text>
-<text class="ca-label" x="1156" y="265">Infrastructure as code</text>
+<rect class="ca-node-box" x="1392" y="218" width="206" height="62" rx="6"/>
+<rect x="1404" y="233" width="32" height="32" rx="4" fill="#B06000"/><text class="ca-badge" x="1420" y="253.5" text-anchor="middle">IM</text>
+<text class="ca-service" x="1446" y="236">Infrastructure Manager</text>
+<text class="ca-service" x="1446" y="250">(Terraform)</text>
+<text class="ca-label" x="1446" y="265">Infrastructure as code</text>
 </g>
-<g class="ca-step" data-step="1"><circle cx="335" cy="431" r="9"/><text x="335" y="434.8" text-anchor="middle">1</text></g>
-<g class="ca-step" data-step="2"><circle cx="627" cy="390" r="9"/><text x="627" y="393.8" text-anchor="middle">2</text></g>
-<g class="ca-step" data-step="3"><circle cx="1233" cy="385" r="9"/><text x="1233" y="388.8" text-anchor="middle">3</text></g>
-<g class="ca-step" data-step="4"><circle cx="943" cy="349" r="9"/><text x="943" y="352.8" text-anchor="middle">4</text></g>
-<g class="ca-step" data-step="5"><circle cx="374" cy="606" r="9"/><text x="374" y="609.8" text-anchor="middle">5</text></g>
+<g class="ca-step" data-step="1"><circle cx="313" cy="431" r="9"/><text x="313" y="434.8" text-anchor="middle">1</text></g>
+<g class="ca-step" data-step="2"><circle cx="625" cy="431" r="9"/><text x="625" y="434.8" text-anchor="middle">2</text></g>
+<g class="ca-step" data-step="3"><circle cx="917" cy="390" r="9"/><text x="917" y="393.8" text-anchor="middle">3</text></g>
+<g class="ca-step" data-step="4"><circle cx="1523" cy="385" r="9"/><text x="1523" y="388.8" text-anchor="middle">4</text></g>
+<g class="ca-step" data-step="5"><circle cx="1233" cy="349" r="9"/><text x="1233" y="352.8" text-anchor="middle">5</text></g>
+<g class="ca-step" data-step="6"><circle cx="910" cy="606" r="9"/><text x="910" y="609.8" text-anchor="middle">6</text></g>
+<g class="ca-step" data-step="7"><circle cx="664" cy="606" r="9"/><text x="664" y="609.8" text-anchor="middle">7</text></g>
 <text class="ca-steps-title" x="24" y="754">Serving a request</text>
 <g class="ca-step" data-step="1"><circle cx="33" cy="770" r="9"/><text x="33" y="773.8" text-anchor="middle">1</text></g>
-<text class="ca-steps-text" x="50" y="774">Apps and partners → Ingest API: authenticate, throttle and route the call</text>
+<text class="ca-steps-text" x="50" y="774">Apps and partners → Web firewall: filter malicious traffic (HTTPS)</text>
 <g class="ca-step" data-step="2"><circle cx="33" cy="794" r="9"/><text x="33" y="797.8" text-anchor="middle">2</text></g>
-<text class="ca-steps-text" x="50" y="798">Ingest API → Validate + enqueue: run the function</text>
+<text class="ca-steps-text" x="50" y="798">Web firewall → Ingest API: authenticate, throttle and route the call</text>
 <g class="ca-step" data-step="3"><circle cx="33" cy="818" r="9"/><text x="33" y="821.8" text-anchor="middle">3</text></g>
-<text class="ca-steps-text" x="50" y="822">Validate + enqueue → Raw + processed files: store the upload</text>
-<g class="ca-step" data-step="4"><circle cx="788" cy="770" r="9"/><text x="788" y="773.8" text-anchor="middle">4</text></g>
-<text class="ca-steps-text" x="805" y="774">Validate + enqueue → Job queue: queue the job</text>
-<g class="ca-step" data-step="5"><circle cx="788" cy="794" r="9"/><text x="788" y="797.8" text-anchor="middle">5</text></g>
-<text class="ca-steps-text" x="805" y="798">Every component → Logs, metrics, alarms: send logs and metrics</text>
-<text class="ca-footer" x="24" y="876">Generated by Clarchy. Service names belong to their owners; Clarchy is not affiliated with Google Cloud.</text>
+<text class="ca-steps-text" x="50" y="822">Ingest API → Validate + enqueue: run the function</text>
+<g class="ca-step" data-step="4"><circle cx="33" cy="842" r="9"/><text x="33" y="845.8" text-anchor="middle">4</text></g>
+<text class="ca-steps-text" x="50" y="846">Validate + enqueue → Raw + processed files: store the upload</text>
+<g class="ca-step" data-step="5"><circle cx="933" cy="770" r="9"/><text x="933" y="773.8" text-anchor="middle">5</text></g>
+<text class="ca-steps-text" x="950" y="774">Validate + enqueue → Job queue: queue the job</text>
+<g class="ca-step" data-step="6"><circle cx="933" cy="794" r="9"/><text x="933" y="797.8" text-anchor="middle">6</text></g>
+<text class="ca-steps-text" x="950" y="798">Validate + enqueue → Credentials: fetch credentials</text>
+<g class="ca-step" data-step="7"><circle cx="933" cy="818" r="9"/><text x="933" y="821.8" text-anchor="middle">7</text></g>
+<text class="ca-steps-text" x="950" y="822">Every component → Logs, metrics, alarms: send logs and metrics</text>
+<text class="ca-footer" x="24" y="900">Generated by Clarchy. Service names belong to their owners; Clarchy is not affiliated with Google Cloud.</text>
 </svg>

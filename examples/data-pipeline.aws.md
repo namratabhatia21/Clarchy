@@ -24,19 +24,23 @@ Streams application events into a data lake, transforms them on a schedule and s
 | Build | Build and test | `ci-build` | AWS CodeBuild | exact | Builds and tests each commit, then packages the release. |
 | Ship | Release pipeline | `cd-deploy` | AWS CodePipeline | exact | Promotes each build through test and production with approvals and rollback. |
 | Serve | Event collector | `api-gateway` | Amazon API Gateway | exact | _Generic: Managed HTTP API front door with auth, throttling and routing._ |
+| Serve | Web firewall | `waf` | AWS WAF | exact | Filters bots and common web attacks, such as SQL injection and cross-site scripting, before they reach the app. |
 | Integrate | Event stream | `stream` | Amazon Kinesis Data Streams | exact | Ordered, replayable ingestion that absorbs peaks and lets several consumers read the same data. |
 | Integrate | Nightly transforms | `batch-etl` | AWS Glue | exact | Managed Spark jobs to clean and partition data without running a cluster. |
 | Store | Data lake (raw + curated) | `object-storage` | Amazon S3 | exact | Cheapest durable storage for large, growing data; lifecycle rules move old data to colder tiers. |
 | Store | Reporting warehouse | `data-warehouse` | Amazon Redshift Serverless | exact | Fast SQL for dashboards; serverless billing suits a few analysts working office hours. |
 | Operate | Pipeline monitoring | `monitoring` | Amazon CloudWatch | exact | _Generic: Metrics, logs, dashboards and alarms._ |
+| Operate | Encryption keys | `key-management` | AWS KMS | exact | Customer-managed keys encrypt the databases, files and backups, with rotation and a log of every use. |
+| Operate | Audit trail | `audit-logging` | AWS CloudTrail | exact | Records who did what in the cloud account - every console change and data access - in a log nobody can edit. |
 
 ## Workflows
 
 ### Serving a request
 
-1. Product apps → Event collector: send events
-2. Event collector → Event stream: append to the event stream
-3. Every component → Pipeline monitoring: send logs and metrics
+1. Product apps → Web firewall: send events
+2. Web firewall → Event collector: authenticate, throttle and route the call
+3. Event collector → Event stream: append to the event stream
+4. Every component → Pipeline monitoring: send logs and metrics
 
 ### Data pipeline
 
@@ -56,6 +60,9 @@ Streams application events into a data lake, transforms them on a schedule and s
 
 - **Amazon Kinesis Data Streams** (Event stream): alternatives: Amazon MSK
 - **Amazon Redshift Serverless** (Reporting warehouse): alternatives: Amazon Athena on S3
+- **AWS WAF** (Web firewall): alternatives: Cloudflare WAF
+- **AWS KMS** (Encryption keys): alternatives: AWS CloudHSM
+- **AWS CloudTrail** (Audit trail): alternatives: CloudTrail Lake; Management events of one trail are free; data events (object reads, function calls, model invocations) are billed per event.
 - **GitHub or GitLab via AWS CodeConnections** (App and infrastructure code): alternatives: AWS CodeCommit; Most teams host code on GitHub or GitLab and connect it to AWS pipelines with CodeConnections. Check AWS CodeCommit's current availability before choosing it.
 - **AWS CodeBuild** (Build and test): alternatives: GitHub Actions
 - **AWS CodePipeline** (Release pipeline): alternatives: AWS CodeDeploy, GitHub Actions
@@ -72,19 +79,22 @@ Streams application events into a data lake, transforms them on a schedule and s
 
 ## Estimated cost
 
-About **$1,469 a month** on demand (Europe (Frankfurt) list prices as of 2026-10-03; AWS Price List API).
+About **$2,036 a month** on demand (Europe (Frankfurt) list prices as of 2026-10-03; AWS Price List API).
 
 | Period | On demand | With commitments |
 |---|---:|---:|
-| 1 month | $1,469 | – |
-| 6 months | $8,925 | – |
-| 1 year | $18,115 | $17,545 |
-| 3 years | $57,521 | $55,810 |
+| 1 month | $2,036 | – |
+| 6 months | $12,326 | – |
+| 1 year | $24,917 | $24,347 |
+| 3 years | $77,926 | $76,216 |
 
 | Service | Per month |
 |---|---:|
 | Amazon API Gateway (Event collector) | $1,110 |
+| AWS WAF (Web firewall) | $247 |
+| AWS KMS (Encryption keys) | $241 |
 | Amazon Redshift Serverless (Reporting warehouse) | $229 |
+| AWS CloudTrail (Audit trail) | $78.84 |
 | AWS Glue (Nightly transforms) | $52.80 |
 | Amazon S3 (Data lake (raw + curated)) | $51.91 |
 | Amazon Kinesis Data Streams (Event stream) | $20.04 |

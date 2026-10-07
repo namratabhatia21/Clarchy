@@ -24,6 +24,7 @@ Uploads and events trigger asynchronous processing through a queue and a workflo
 | Build | Build and test | `ci-build` | Azure Pipelines | exact | Builds and tests each commit, then packages the functions. |
 | Ship | Release pipeline | `cd-deploy` | Azure Pipelines (release stages) | exact | Promotes each build through test and production with approvals and rollback. |
 | Serve | Ingest API | `api-gateway` | Azure API Management | exact | _Generic: Managed HTTP API front door with auth, throttling and routing._ |
+| Serve | Web firewall | `waf` | Azure Web Application Firewall | exact | Filters bots and common web attacks, such as SQL injection and cross-site scripting, before they reach the app. |
 | Run | Validate + enqueue | `serverless-function` | Azure Functions | exact | Short validation work per request; returns immediately and lets the queue absorb bursts. |
 | Run | Workers | `serverless-function` | Azure Functions | exact | _Generic: Event-driven functions billed per invocation and duration._ |
 | Integrate | Job queue | `message-queue` | Azure Service Bus (queues) | exact | Buffers bursts, retries failures and sends poison messages to a dead-letter queue. |
@@ -32,16 +33,21 @@ Uploads and events trigger asynchronous processing through a queue and a workflo
 | Store | Raw + processed files | `object-storage` | Azure Blob Storage | exact | _Generic: Durable storage for files and blobs._ |
 | Store | Job status | `key-value-db` | Azure Cosmos DB | exact | _Generic: Serverless key-value / document database with single-digit ms reads._ |
 | Operate | Logs, metrics, alarms | `monitoring` | Azure Monitor + Application Insights | exact | _Generic: Metrics, logs, dashboards and alarms._ |
+| Operate | Credentials | `secrets` | Azure Key Vault | exact | Keeps database passwords and API keys out of code and rotates them. |
+| Operate | Encryption keys | `key-management` | Azure Key Vault (keys) | exact | Customer-managed keys encrypt the databases, files and backups, with rotation and a log of every use. |
+| Operate | Audit trail | `audit-logging` | Azure Monitor activity log + Log Analytics | exact | Records who did what in the cloud account - every console change and data access - in a log nobody can edit. |
 
 ## Workflows
 
 ### Serving a request
 
-1. Apps and partners → Ingest API: authenticate, throttle and route the call
-2. Ingest API → Validate + enqueue: run the function
-3. Validate + enqueue → Raw + processed files: store the upload
-4. Validate + enqueue → Job queue: queue the job
-5. Every component → Logs, metrics, alarms: send logs and metrics
+1. Apps and partners → Web firewall: filter malicious traffic (HTTPS)
+2. Web firewall → Ingest API: authenticate, throttle and route the call
+3. Ingest API → Validate + enqueue: run the function
+4. Validate + enqueue → Raw + processed files: store the upload
+5. Validate + enqueue → Job queue: queue the job
+6. Validate + enqueue → Credentials: fetch credentials
+7. Every component → Logs, metrics, alarms: send logs and metrics
 
 ### Background processing
 
@@ -59,11 +65,18 @@ Uploads and events trigger asynchronous processing through a queue and a workflo
 4. Release pipeline → Infrastructure as code: apply infrastructure changes
 5. Release pipeline → Validate + enqueue, Workers: roll out the new version
 
+## Shared services used
+
+- Validate + enqueue → Azure Key Vault
+
 ## Trade-offs and alternatives
 
 - **Azure Service Bus (queues)** (Job queue): alternatives: Azure Queue Storage
 - **Azure Logic Apps** (Processing steps): alternatives: Durable Functions; Logic Apps is low-code; Durable Functions is the code-first option closer to writing Step Functions logic in code.
 - **Azure Cosmos DB** (Job status): alternatives: Azure Table Storage
+- **Azure Web Application Firewall** (Web firewall): alternatives: Cloudflare WAF; Runs on Azure Front Door or Application Gateway rather than as a separate service.
+- **Azure Key Vault (keys)** (Encryption keys): alternatives: Azure Managed HSM
+- **Azure Monitor activity log + Log Analytics** (Audit trail): alternatives: Microsoft Sentinel; The activity log is kept 90 days for free; longer retention goes to a Log Analytics workspace or storage.
 - **Azure Repos** (App and infrastructure code): alternatives: GitHub
 - **Azure Pipelines** (Build and test): alternatives: GitHub Actions
 - **Azure Pipelines (release stages)** (Release pipeline): alternatives: GitHub Actions environments; The same Azure Pipelines definition usually builds and deploys.
@@ -83,24 +96,28 @@ Uploads and events trigger asynchronous processing through a queue and a workflo
 
 ## Estimated cost
 
-About **$693 a month** on demand (Central India list prices as of 2026-10-03; Azure Retail Prices API).
+About **$743 a month** on demand (Central India list prices as of 2026-10-03; Azure Retail Prices API).
 
 | Period | On demand | With commitments |
 |---|---:|---:|
-| 1 month | $693 | – |
-| 6 months | $4,176 | – |
-| 1 year | $8,395 | – |
-| 3 years | $25,704 | – |
+| 1 month | $743 | – |
+| 6 months | $4,474 | – |
+| 1 year | $8,991 | – |
+| 3 years | $27,490 | – |
 
 | Service | Per month |
 |---|---:|
 | Azure Logic Apps (Processing steps) | $492 |
 | Azure Functions (Workers) | $110 |
 | Azure Monitor + Application Insights (Logs, metrics, alarms) | $49.30 |
+| Azure Web Application Firewall (Web firewall) | $19.46 |
+| Azure Monitor activity log + Log Analytics (Audit trail) | $15.23 |
+| Azure Key Vault (keys) (Encryption keys) | $14.46 |
 | Azure Service Bus (queues) (Job queue) | $14.00 |
 | Azure Cosmos DB (Job status) | $12.82 |
 | Azure Blob Storage (Raw + processed files) | $10.59 |
 | Azure API Management (Ingest API) | $3.50 |
+| Azure Key Vault (Credentials) | $0.47 |
 | Azure Event Grid (Domain events) | $0.41 |
 | Azure Functions (Validate + enqueue) | $0.20 |
 | Azure Pipelines (Build and test) | $0.00 |

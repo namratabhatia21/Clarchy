@@ -20,6 +20,7 @@ from clarchy.delivery import add_delivery
 from clarchy.explain import explain_markdown
 from clarchy.mapping import MappingError, map_to_provider, service_choice
 from clarchy.render import render_svg
+from clarchy.security import add_security
 from clarchy.spec import ArchitectureSpec, load_pattern, load_spec, spec_to_yaml
 
 
@@ -183,6 +184,13 @@ def add_delivery_toolchain(spec_yaml: str) -> dict[str, str]:
     return {"spec_yaml": _dump(add_delivery(_parse_spec(spec_yaml)))}
 
 
+def add_security_baseline(spec_yaml: str) -> dict[str, str]:
+    """Add the security baseline every design gets (web firewall in front of the public
+    entry, secrets manager, encryption keys, audit trail, logs and alarms) to a spec; parts
+    it already has are kept."""
+    return {"spec_yaml": _dump(add_security(_parse_spec(spec_yaml)))}
+
+
 def render_design(spec_yaml: str, provider: str) -> dict[str, str]:
     """Render a spec on one provider: an SVG diagram plus a Markdown explanation."""
     spec = _parse_spec(spec_yaml)
@@ -282,6 +290,7 @@ TOOLS: dict[str, Tool] = {
             ),
         ),
         Tool("validate_spec", validate_spec, _schema(spec_yaml=_STRING)),
+        Tool("add_security_baseline", add_security_baseline, _schema(spec_yaml=_STRING)),
         Tool("add_delivery_toolchain", add_delivery_toolchain, _schema(spec_yaml=_STRING)),
         Tool(
             "render_design",

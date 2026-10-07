@@ -3,7 +3,15 @@ import re
 
 from clarchy import catalog
 from clarchy.cli import main
-from clarchy.export import SCRIPT_TAG, build_site, site_data
+from clarchy.export import (
+    PYODIDE_BASE,
+    SCRIPT_TAG,
+    build_pages,
+    build_site,
+    engine_config,
+    site_data,
+    site_policy,
+)
 
 SAMPLE_IDS = [sample_id for sample_id, _title, _text in catalog.samples()]
 
@@ -119,6 +127,17 @@ def test_api_base_build_embeds_no_demo_data():
     assert len(page) < 400_000
 
 
+def test_api_base_pages_load_the_address_from_a_file():
+    """On a multi-page site the API address is a script file like the demo data, because
+    the Content-Security-Policy blocks inline scripts."""
+    files, designs = build_pages(api_base="https://api.example.org/")
+    assert not designs
+    (data,) = [text for name, text in files.items() if name.startswith("assets/data.")]
+    assert data == 'window.CLARCHY_API_BASE = "https://api.example.org";\n'
+    assert "<script>" not in files["index.html"]
+    assert "script-src 'self';" in files["_headers"]
+
+
 def test_index_scripts_are_all_found():
     from importlib import resources
 
@@ -231,6 +250,29 @@ def test_coming_soon_build_writes_one_page_in_place_of_the_site(tmp_path, capsys
     assert "<script" not in page and "—" not in page
     for ref in re.findall(r'(?:href="|url\(")(/[^"]+\.(?:woff2|ico|png))', page):
         assert (tmp_path / ref.lstrip("/")).is_file(), f"{ref} is referenced but not written"
+    headers = (tmp_path / "_headers").read_text()
+    assert "script-src 'none'" in headers and "frame-ancestors 'none'" in headers
+    assert "Strict-Transport-Security: max-age=31536000" in headers
     make = (Path(__file__).parents[1] / "Makefile").read_text()
     assert "ifeq ($(CLARCHY_COMING_SOON),1)" in make
     assert "export-site -o site --coming-soon" in make
+
+
+def test_the_policy_lets_pyodide_run_and_nothing_else_inline():
+    """Scripts come from the site and from Pyodide's versioned folder only; 'wasm-unsafe-eval'
+    lets Pyodide compile WebAssembly without allowing eval. Without the in-browser engine,
+    the site's own scripts are all there is."""
+
+    def directives(policy: str) -> dict[str, str]:
+        return dict(part.strip().split(" ", 1) for part in policy.split(";"))
+
+    engine = directives(site_policy(engine_config()))
+    assert engine["script-src"].split() == ["'self'", "'wasm-unsafe-eval'", PYODIDE_BASE]
+    assert PYODIDE_BASE.endswith("/full/") and "/v" in PYODIDE_BASE, "one version's folder"
+    assert directives(site_policy(None))["script-src"] == "'self'"
+    for policy in (engine, directives(site_policy(None))):
+        assert policy["frame-ancestors"] == "'none'" and policy["object-src"] == "'none'"
+        assert "unsafe-eval'" not in policy["script-src"].replace("'wasm-unsafe-eval'", "")
+        assert "'unsafe-inline'" not in policy["script-src"]
+        # The planner calls the model endpoint the visitor picks: Hugging Face or Ollama here.
+        assert {"https:", "http://localhost:*"} <= set(policy["connect-src"].split())

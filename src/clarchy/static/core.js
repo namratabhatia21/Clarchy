@@ -185,7 +185,8 @@ const CA = (() => {
         if (/\.pdf$/i.test(file.name)) {
           progress("Loading the PDF reader…");
           await eng.py.loadPackage("micropip");
-          await eng.py.runPythonAsync("import micropip\nawait micropip.install('pypdf')");
+          // One tested version from PyPI, not whatever is newest on the day.
+          await eng.py.runPythonAsync("import micropip\nawait micropip.install('pypdf==6.19.0')");
         }
       }
       progress("Planning…");

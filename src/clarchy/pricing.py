@@ -169,292 +169,397 @@ def _context(arch: ProviderArchitecture) -> Context:
     )
 
 
-def usage(comp, ctx: Context) -> dict[str, Q | str]:
-    """Neutral monthly quantities for one component."""
-    s = comp.sizing or {}
-    cap = comp.capability
-    req_m = s.get("requests_per_month") or ctx.requests_month
-    out: dict[str, Q | str] = {
-        "months": Q(1, "one per month"),
-        "hours": Q(HOURS, "always on"),
+# Each capability's quantities, from the component's sizing (s), its requests a month
+# (req_m: sized, or the design's average) and the design's context. A capability with no
+# entry in USAGE is billed by the hour or the month only.
+Usage = dict[str, Q | str]
+
+
+def _storage(comp, ctx: Context, default: float) -> Q:
+    """Stored GB; the store that carries the design's data growth grows each month."""
+    gb = float((comp.sizing or {}).get("storage_gb") or default)
+    grows = ctx.growth_gb if comp.id == ctx.grower else 0.0
+    basis = f"{_n(gb)} GB" + (f", growing {_n(grows)} GB a month" if grows else "")
+    return Q(gb, basis, grows)
+
+
+def _dns(comp, s, req_m, ctx: Context) -> Usage:
+    return {
+        "zones": Q(1, "one hosted zone"),
+        "dns_queries_m": Q(max(0.1, ctx.users * 30 / 1e6), "about 30 lookups per user a month"),
     }
 
-    def storage(default: float) -> Q:
-        gb = float(s.get("storage_gb") or default)
-        grows = ctx.growth_gb if comp.id == ctx.grower else 0.0
-        basis = f"{_n(gb)} GB" + (f", growing {_n(grows)} GB a month" if grows else "")
-        return Q(gb, basis, grows)
 
-    if cap == "dns":
-        out |= {
-            "zones": Q(1, "one hosted zone"),
-            "dns_queries_m": Q(max(0.1, ctx.users * 30 / 1e6), "about 30 lookups per user a month"),
-        }
-    elif cap == "cdn":
-        egress = float(s.get("egress_gb_per_month") or max(20, ctx.users / 200))
-        out |= {
-            "egress_gb": Q(egress, f"{_n(egress)} GB served a month"),
-            # Page views and assets come from people, not from device or API traffic.
-            "cdn_requests_10k": Q(
-                float(s.get("requests_per_month") or ctx.users * 300) / 1e4,
-                "about 300 page and asset requests per user a month",
-            ),
-        }
-    elif cap == "waf":
-        out |= {
-            "waf_acls": Q(1, "one policy"),
-            "waf_rules": Q(5, "five rules or managed rule groups"),
-            "waf_requests_m": Q(req_m / 1e6, f"{_n(req_m / 1e6)}M requests a month"),
-        }
-    elif cap == "load-balancer":
-        avg_rps = req_m / SECONDS
-        units = max(1, math.ceil(avg_rps / 50))
-        out |= {
-            "lb_hours": Q(HOURS, "one load balancer, always on"),
-            "lcu_hours": Q(
-                units * HOURS, f"{units} capacity unit(s) for about {_n(avg_rps)} requests a second"
-            ),
-            "lb_data_gb": Q(req_m * 20 / 1e6, "about 20 KB per request"),
-        }
-    elif cap == "api-gateway":
-        out["api_requests_m"] = Q(req_m / 1e6, f"{_n(req_m / 1e6)}M calls a month")
-    elif cap in ("container-service", "kubernetes"):
-        vcpu = float(s.get("vcpu") or 1)
-        mem = float(s.get("memory_gb") or 2)
-        tasks = int(s.get("tasks") or 2)
-        out |= {
-            "vcpu_hours": Q(vcpu * tasks * HOURS, f"{tasks} × {_n(vcpu)} vCPU, always on"),
-            "gb_hours": Q(mem * tasks * HOURS, f"{tasks} × {_n(mem)} GB, always on"),
-        }
-        if cap == "kubernetes":
-            nodes = max(2, math.ceil(tasks * vcpu / 1.6), math.ceil(tasks * mem / 6.4))
-            first = comp.id == ctx.first_cluster
-            out |= {
-                "node_hours": Q(nodes * HOURS, f"{nodes} nodes (2 vCPU, 8 GB) for {tasks} pods"),
-                "cluster_hours": Q(
-                    HOURS if first else 0, "one cluster" if first else "shares the first cluster"
-                ),
-            }
-    elif cap == "serverless-function":
-        calls = float(s.get("invocations_per_month") or req_m)
-        ms = float(s.get("avg_duration_ms") or 200)
-        mb = float(s.get("memory_mb") or 512)
-        gb_s = calls * ms / 1000 * mb / 1024
-        vcpu_s = calls * ms / 1000 * max(0.083, mb / 2048)
-        out |= {
-            "requests_m": Q(calls / 1e6, f"{_n(calls / 1e6)}M invocations a month"),
-            "gb_seconds": Q(gb_s, f"{_n(ms)} ms at {_n(mb)} MB each"),
-            "vcpu_seconds": Q(vcpu_s, f"{_n(ms)} ms each"),
-        }
-    elif cap == "ai-guardrails":
-        calls = float(s.get("requests_per_month") or ctx.llm_calls)
-        out |= {
-            "guard_units_k": Q(
-                calls * 3 / 1000, f"{_n(calls)} model calls × 3 text units (prompt and answer)"
-            ),
-            "guard_records_k": Q(calls * 3 / 1000, f"{_n(calls)} model calls × 3 text records"),
-            "guard_tokens_m": Q(calls * 1900 / 1e6, f"{_n(calls)} model calls × 1,900 tokens"),
-        }
-    elif cap == "archive-storage":
-        years = ctx.retention_years
-        kept = f", kept {_n(years)} years" if years else ""
-        gb = float(s.get("storage_gb") or max(50.0, ctx.data_gb))
-        grows = ctx.growth_gb
-        basis = f"{_n(gb)} GB of older records" + (
-            f", growing {_n(grows)} GB a month" if grows else ""
-        )
-        out["archive_gb"] = Q(gb, basis + kept, grows)
-    elif cap == "backup":
-        gb = float(s.get("storage_gb") or max(20.0, ctx.data_gb))
-        out |= {
-            "backup_gb": Q(
-                gb, f"{_n(gb)} GB: daily incremental backups kept 35 days", ctx.growth_gb
-            ),
-            "backup_kind": "rds_gb" if ctx.has_relational else "s3_gb",
-            "backup_instances": Q(
-                float(s.get("instances") or 2), "databases and file stores protected"
-            ),
-        }
-    elif cap == "key-management":
-        keys = float(s.get("keys") or 5)
-        out |= {
-            "kms_keys": Q(keys, f"{_n(keys)} customer-managed keys"),
-            "kms_requests_10k": Q(
-                ctx.requests_month * 0.2 / 1e4, "about one key request per five app requests"
-            ),
-        }
-    elif cap == "audit-logging":
-        events = ctx.requests_month * 0.2  # data events on the sensitive stores
-        out |= {
-            "audit_events_m": Q(events / 1e6, f"{_n(events / 1e6)}M data events on sensitive data"),
-            "audit_gb": Q(max(1.0, events * 1.5 / 1e6), "about 1.5 KB per audit event"),
-        }
-    elif cap == "access-governance":
-        admins = float(s.get("admins") or 5)
-        out["admins"] = Q(admins, f"{_n(admins)} cloud administrators with just-in-time access")
-    elif cap in ("dev-environment", "ai-coding-assistant"):
-        devs = float(s.get("developers") or ctx.developers)
-        out |= {
-            "seats": Q(devs, f"{_n(devs)} developers"),
-            "dev_hours": Q(devs * 60, f"{_n(devs)} developers × 60 hours a month"),
-            "dev_core_hours": Q(devs * 60 * 4, f"{_n(devs)} developers × 60 hours × 4 cores"),
-            "dev_storage_gb": Q(devs * 32, f"{_n(devs)} developers × 32 GB"),
-        }
-    elif cap == "llm-gateway":
-        vcpu = float(s.get("vcpu") or 0.5)
-        mem = float(s.get("memory_gb") or 1)
-        tasks = int(s.get("tasks") or 2)
-        out |= {
-            "vcpu_hours": Q(vcpu * tasks * HOURS, f"{tasks} × {_n(vcpu)} vCPU proxies, always on"),
-            "gb_hours": Q(mem * tasks * HOURS, f"{tasks} × {_n(mem)} GB, always on"),
-            "gateway_hours": Q(HOURS, "one gateway unit, always on"),
-        }
-    elif cap in ("agent-orchestration", "llm-observability"):
-        runs = float(s.get("requests_per_month") or ctx.users * 20)
-        if cap == "agent-orchestration":
-            out |= {
-                "agent_vcpu_hours": Q(
-                    runs * 4 / 3600, f"{_n(runs)} agent runs × 4 s of active CPU (1 vCPU)"
-                ),
-                "agent_gb_hours": Q(
-                    runs * 2 * 20 / 3600, f"{_n(runs)} runs × 2 GB for about 20 s each"
-                ),
-            }
-        else:
-            out |= {
-                "trace_gb": Q(runs * 25 / 1e6, f"{_n(runs)} traced runs × about 25 KB each"),
-                "spans_m": Q(runs * 10 / 1e6, f"{_n(runs)} runs × about 10 spans each"),
-            }
-    elif cap == "llm-inference":
-        questions = float(s.get("requests_per_month") or ctx.users * 20)
-        embed = questions * 30 / 1e6 + (5 if ctx.has_vector else 0)
-        out |= {
-            "input_tokens_m": Q(
-                questions * 1500 / 1e6,
-                f"{_n(questions)} requests × 1,500 tokens (prompt and context)",
-            ),
-            "output_tokens_m": Q(questions * 400 / 1e6, f"{_n(questions)} answers × 400 tokens"),
-            "embedding_tokens_m": Q(
-                embed if ctx.has_vector else 0, "questions plus about 5M tokens of new documents"
-            ),
-        }
-    elif cap == "message-queue":
-        messages = float(s.get("requests_per_month") or req_m / 10)
-        out |= {
-            "queue_requests_m": Q(
-                messages * 3 / 1e6,
-                f"{_n(messages / 1e6)}M messages × 3 calls (send, receive, delete)",
-            ),
-            "queue_tib": Q(
-                messages * 2 * 1024 / 1024**4,
-                f"{_n(messages / 1e6)}M messages, published and delivered",
-            ),
-        }
-    elif cap == "event-bus":
-        events = float(s.get("requests_per_month") or req_m / 20)
-        out["events_m"] = Q(events / 1e6, f"{_n(events / 1e6)}M events a month")
-    elif cap == "stream":
-        records = float(s.get("requests_per_month") or req_m)
-        rps = records / SECONDS
-        shards = max(1, math.ceil(rps / 1000))
-        out |= {
-            "shard_hours": Q(
-                shards * HOURS, f"{shards} shard(s) for about {_n(rps)} records a second"
-            ),
-            "put_units_m": Q(records / 1e6, f"{_n(records / 1e6)}M records a month"),
-            "stream_tib": Q(
-                records * 2 * 1024 / 1024**4, "records of about 1 KB, written and read"
-            ),
-        }
-    elif cap == "workflow":
-        runs = float(s.get("requests_per_month") or req_m / 50)
-        out["transitions_k"] = Q(runs * 12 / 1e3, f"{_n(runs)} runs × 12 steps")
-    elif cap == "batch-etl":
-        out |= {
-            "etl_hours": Q(30, "a one-hour job every night"),
-            "etl_runs_k": Q(0.03, "30 runs a month"),
-        }
-    elif cap == "object-storage":
-        stored = storage(ctx.data_gb)
-        # Objects of about 1 MB: new data a month sets the writes, reads are ten times that.
-        new_gb = stored.grows or stored.value * 0.1
-        writes = float(s.get("writes_per_month") or max(1000, new_gb * 1000))
-        reads = float(s.get("reads_per_month") or writes * 10)
-        out |= {
-            "storage_gb": stored,
-            "writes_k": Q(writes / 1e3, f"{_n(writes)} objects written a month (about 1 MB each)"),
-            "reads_k": Q(reads / 1e3, f"{_n(reads)} reads a month"),
-        }
-    elif cap == "relational-db":
-        big = ctx.users >= 300_000 or ctx.requests_month >= 600 * SECONDS * 0.3
-        small = ctx.users < 30_000 and ctx.requests_month < 50 * SECONDS * 0.3
-        size = "large" if big else "small" if small else "medium"
-        multi = s.get("multi_az", ctx.availability >= 99.9)
-        out |= {
-            "db_size": size,
-            "db_az": "multi" if multi else "single",
-            "db_hours": Q(
-                HOURS, f"one {size} instance" + (" with a standby in another zone" if multi else "")
-            ),
-            "storage_gb": storage(max(20, ctx.data_gb)),
-        }
-    elif cap == "key-value-db":
-        writes = float(s.get("writes_per_month") or req_m * 0.2)
-        reads = float(s.get("reads_per_month") or req_m)
-        out |= {
-            "write_units_m": Q(writes / 1e6, f"{_n(writes / 1e6)}M writes of up to 1 KB"),
-            "read_units_m": Q(reads / 1e6, f"{_n(reads / 1e6)}M reads"),
-            "request_units_m": Q((writes * 5 + reads) / 1e6, "5 RU per write, 1 RU per read"),
-            "storage_gb": storage(max(5, ctx.data_gb / 4)),
-        }
-    elif cap == "cache":
-        memory = float(s.get("node_memory_gb") or 2)
-        nodes = int(s.get("nodes") or (2 if ctx.availability >= 99.9 else 1))
-        size = "small" if memory <= 3 else "large"
-        out |= {
-            "cache_size": size,
-            "cache_node_hours": Q(nodes * HOURS, f"{nodes} node(s) with about {_n(memory)} GB"),
-            "cache_hours": Q(HOURS, f"one cache with about {_n(memory)} GB"),
-            "cache_gb_hours": Q(max(1, memory) * HOURS, f"{_n(max(1, memory))} GB of capacity"),
-        }
-    elif cap == "vector-search":
-        out["vector_hours"] = Q(HOURS, "always on")
-    elif cap == "data-warehouse":
-        stored = storage(max(100, ctx.data_gb))
-        out |= {
-            "query_hours": Q(60, "about 2 hours of queries a day"),
-            "storage_gb": stored,
-            "tib_scanned": Q(
-                max(0.5, stored.value * 30 / 1024), "data scanned about 30 times a month"
-            ),
-        }
-    elif cap == "identity":
-        mau = float(s.get("monthly_active_users") or ctx.users)
-        out["mau"] = Q(mau, f"{_n(mau)} monthly active users")
-    elif cap == "secrets":
-        out |= {
-            "secrets": Q(5, "five secrets"),
-            "secret_calls_10k": Q(req_m * 0.01 / 1e4, "cached; about 1 call per 100 requests"),
-        }
-    elif cap == "monitoring":
-        logs = float(s.get("log_ingest_gb_per_month") or max(5, ctx.users / 5000))
-        out |= {
-            "logs_gb": Q(logs, f"{_n(logs)} GB of logs a month"),
-            "alarms": Q(10, "ten alarms"),
-        }
-    elif cap == "container-registry":
-        out["registry_gb"] = Q(5, "about 5 GB of images")
-    elif cap == "ci-build":
-        out |= {
-            "build_minutes": Q(300, "60 builds of 5 minutes a month"),
-            "extra_parallel_jobs": Q(0, "fits in the free parallel job"),
-        }
-    elif cap == "cd-deploy":
-        out |= {
-            "pipeline_minutes": Q(600, "60 releases of about 10 minutes"),
-            "pipelines": Q(1, "one delivery pipeline"),
-        }
-    return out
+def _cdn(comp, s, req_m, ctx: Context) -> Usage:
+    egress = float(s.get("egress_gb_per_month") or max(20, ctx.users / 200))
+    return {
+        "egress_gb": Q(egress, f"{_n(egress)} GB served a month"),
+        # Page views and assets come from people, not from device or API traffic.
+        "cdn_requests_10k": Q(
+            float(s.get("requests_per_month") or ctx.users * 300) / 1e4,
+            "about 300 page and asset requests per user a month",
+        ),
+    }
+
+
+def _waf(comp, s, req_m, ctx: Context) -> Usage:
+    return {
+        "waf_acls": Q(1, "one policy"),
+        "waf_rules": Q(5, "five rules or managed rule groups"),
+        "waf_requests_m": Q(req_m / 1e6, f"{_n(req_m / 1e6)}M requests a month"),
+    }
+
+
+def _load_balancer(comp, s, req_m, ctx: Context) -> Usage:
+    avg_rps = req_m / SECONDS
+    units = max(1, math.ceil(avg_rps / 50))
+    return {
+        "lb_hours": Q(HOURS, "one load balancer, always on"),
+        "lcu_hours": Q(
+            units * HOURS, f"{units} capacity unit(s) for about {_n(avg_rps)} requests a second"
+        ),
+        "lb_data_gb": Q(req_m * 20 / 1e6, "about 20 KB per request"),
+    }
+
+
+def _api_gateway(comp, s, req_m, ctx: Context) -> Usage:
+    return {"api_requests_m": Q(req_m / 1e6, f"{_n(req_m / 1e6)}M calls a month")}
+
+
+def _containers(comp, s, req_m, ctx: Context) -> Usage:
+    vcpu = float(s.get("vcpu") or 1)
+    mem = float(s.get("memory_gb") or 2)
+    tasks = int(s.get("tasks") or 2)
+    return {
+        "vcpu_hours": Q(vcpu * tasks * HOURS, f"{tasks} × {_n(vcpu)} vCPU, always on"),
+        "gb_hours": Q(mem * tasks * HOURS, f"{tasks} × {_n(mem)} GB, always on"),
+    }
+
+
+def _kubernetes(comp, s, req_m, ctx: Context) -> Usage:
+    vcpu = float(s.get("vcpu") or 1)
+    mem = float(s.get("memory_gb") or 2)
+    tasks = int(s.get("tasks") or 2)
+    nodes = max(2, math.ceil(tasks * vcpu / 1.6), math.ceil(tasks * mem / 6.4))
+    first = comp.id == ctx.first_cluster
+    return _containers(comp, s, req_m, ctx) | {
+        "node_hours": Q(nodes * HOURS, f"{nodes} nodes (2 vCPU, 8 GB) for {tasks} pods"),
+        "cluster_hours": Q(
+            HOURS if first else 0, "one cluster" if first else "shares the first cluster"
+        ),
+    }
+
+
+def _functions(comp, s, req_m, ctx: Context) -> Usage:
+    calls = float(s.get("invocations_per_month") or req_m)
+    ms = float(s.get("avg_duration_ms") or 200)
+    mb = float(s.get("memory_mb") or 512)
+    gb_s = calls * ms / 1000 * mb / 1024
+    vcpu_s = calls * ms / 1000 * max(0.083, mb / 2048)
+    return {
+        "requests_m": Q(calls / 1e6, f"{_n(calls / 1e6)}M invocations a month"),
+        "gb_seconds": Q(gb_s, f"{_n(ms)} ms at {_n(mb)} MB each"),
+        "vcpu_seconds": Q(vcpu_s, f"{_n(ms)} ms each"),
+    }
+
+
+def _guardrails(comp, s, req_m, ctx: Context) -> Usage:
+    calls = float(s.get("requests_per_month") or ctx.llm_calls)
+    return {
+        "guard_units_k": Q(
+            calls * 3 / 1000, f"{_n(calls)} model calls × 3 text units (prompt and answer)"
+        ),
+        "guard_records_k": Q(calls * 3 / 1000, f"{_n(calls)} model calls × 3 text records"),
+        "guard_tokens_m": Q(calls * 1900 / 1e6, f"{_n(calls)} model calls × 1,900 tokens"),
+    }
+
+
+def _archive(comp, s, req_m, ctx: Context) -> Usage:
+    years = ctx.retention_years
+    kept = f", kept {_n(years)} years" if years else ""
+    gb = float(s.get("storage_gb") or max(50.0, ctx.data_gb))
+    grows = ctx.growth_gb
+    basis = f"{_n(gb)} GB of older records" + (f", growing {_n(grows)} GB a month" if grows else "")
+    return {"archive_gb": Q(gb, basis + kept, grows)}
+
+
+def _backup(comp, s, req_m, ctx: Context) -> Usage:
+    gb = float(s.get("storage_gb") or max(20.0, ctx.data_gb))
+    return {
+        "backup_gb": Q(gb, f"{_n(gb)} GB: daily incremental backups kept 35 days", ctx.growth_gb),
+        "backup_kind": "rds_gb" if ctx.has_relational else "s3_gb",
+        "backup_instances": Q(
+            float(s.get("instances") or 2), "databases and file stores protected"
+        ),
+    }
+
+
+def _key_management(comp, s, req_m, ctx: Context) -> Usage:
+    keys = float(s.get("keys") or 5)
+    return {
+        "kms_keys": Q(keys, f"{_n(keys)} customer-managed keys"),
+        "kms_requests_10k": Q(
+            ctx.requests_month * 0.2 / 1e4, "about one key request per five app requests"
+        ),
+    }
+
+
+def _audit_logging(comp, s, req_m, ctx: Context) -> Usage:
+    events = ctx.requests_month * 0.2  # data events on the sensitive stores
+    return {
+        "audit_events_m": Q(events / 1e6, f"{_n(events / 1e6)}M data events on sensitive data"),
+        "audit_gb": Q(max(1.0, events * 1.5 / 1e6), "about 1.5 KB per audit event"),
+    }
+
+
+def _access_governance(comp, s, req_m, ctx: Context) -> Usage:
+    admins = float(s.get("admins") or 5)
+    return {"admins": Q(admins, f"{_n(admins)} cloud administrators with just-in-time access")}
+
+
+def _developer_seats(comp, s, req_m, ctx: Context) -> Usage:
+    devs = float(s.get("developers") or ctx.developers)
+    return {
+        "seats": Q(devs, f"{_n(devs)} developers"),
+        "dev_hours": Q(devs * 60, f"{_n(devs)} developers × 60 hours a month"),
+        "dev_core_hours": Q(devs * 60 * 4, f"{_n(devs)} developers × 60 hours × 4 cores"),
+        "dev_storage_gb": Q(devs * 32, f"{_n(devs)} developers × 32 GB"),
+    }
+
+
+def _llm_gateway(comp, s, req_m, ctx: Context) -> Usage:
+    vcpu = float(s.get("vcpu") or 0.5)
+    mem = float(s.get("memory_gb") or 1)
+    tasks = int(s.get("tasks") or 2)
+    return {
+        "vcpu_hours": Q(vcpu * tasks * HOURS, f"{tasks} × {_n(vcpu)} vCPU proxies, always on"),
+        "gb_hours": Q(mem * tasks * HOURS, f"{tasks} × {_n(mem)} GB, always on"),
+        "gateway_hours": Q(HOURS, "one gateway unit, always on"),
+    }
+
+
+def _agent_orchestration(comp, s, req_m, ctx: Context) -> Usage:
+    runs = float(s.get("requests_per_month") or ctx.users * 20)
+    return {
+        "agent_vcpu_hours": Q(
+            runs * 4 / 3600, f"{_n(runs)} agent runs × 4 s of active CPU (1 vCPU)"
+        ),
+        "agent_gb_hours": Q(runs * 2 * 20 / 3600, f"{_n(runs)} runs × 2 GB for about 20 s each"),
+    }
+
+
+def _llm_observability(comp, s, req_m, ctx: Context) -> Usage:
+    runs = float(s.get("requests_per_month") or ctx.users * 20)
+    return {
+        "trace_gb": Q(runs * 25 / 1e6, f"{_n(runs)} traced runs × about 25 KB each"),
+        "spans_m": Q(runs * 10 / 1e6, f"{_n(runs)} runs × about 10 spans each"),
+    }
+
+
+def _llm_inference(comp, s, req_m, ctx: Context) -> Usage:
+    questions = float(s.get("requests_per_month") or ctx.users * 20)
+    embed = questions * 30 / 1e6 + (5 if ctx.has_vector else 0)
+    return {
+        "input_tokens_m": Q(
+            questions * 1500 / 1e6, f"{_n(questions)} requests × 1,500 tokens (prompt and context)"
+        ),
+        "output_tokens_m": Q(questions * 400 / 1e6, f"{_n(questions)} answers × 400 tokens"),
+        "embedding_tokens_m": Q(
+            embed if ctx.has_vector else 0, "questions plus about 5M tokens of new documents"
+        ),
+    }
+
+
+def _message_queue(comp, s, req_m, ctx: Context) -> Usage:
+    messages = float(s.get("requests_per_month") or req_m / 10)
+    return {
+        "queue_requests_m": Q(
+            messages * 3 / 1e6, f"{_n(messages / 1e6)}M messages × 3 calls (send, receive, delete)"
+        ),
+        "queue_tib": Q(
+            messages * 2 * 1024 / 1024**4,
+            f"{_n(messages / 1e6)}M messages, published and delivered",
+        ),
+    }
+
+
+def _event_bus(comp, s, req_m, ctx: Context) -> Usage:
+    events = float(s.get("requests_per_month") or req_m / 20)
+    return {"events_m": Q(events / 1e6, f"{_n(events / 1e6)}M events a month")}
+
+
+def _stream(comp, s, req_m, ctx: Context) -> Usage:
+    records = float(s.get("requests_per_month") or req_m)
+    rps = records / SECONDS
+    shards = max(1, math.ceil(rps / 1000))
+    return {
+        "shard_hours": Q(shards * HOURS, f"{shards} shard(s) for about {_n(rps)} records a second"),
+        "put_units_m": Q(records / 1e6, f"{_n(records / 1e6)}M records a month"),
+        "stream_tib": Q(records * 2 * 1024 / 1024**4, "records of about 1 KB, written and read"),
+    }
+
+
+def _workflow(comp, s, req_m, ctx: Context) -> Usage:
+    runs = float(s.get("requests_per_month") or req_m / 50)
+    return {"transitions_k": Q(runs * 12 / 1e3, f"{_n(runs)} runs × 12 steps")}
+
+
+def _batch_etl(comp, s, req_m, ctx: Context) -> Usage:
+    return {
+        "etl_hours": Q(30, "a one-hour job every night"),
+        "etl_runs_k": Q(0.03, "30 runs a month"),
+    }
+
+
+def _object_storage(comp, s, req_m, ctx: Context) -> Usage:
+    stored = _storage(comp, ctx, ctx.data_gb)
+    # Objects of about 1 MB: new data a month sets the writes, reads are ten times that.
+    new_gb = stored.grows or stored.value * 0.1
+    writes = float(s.get("writes_per_month") or max(1000, new_gb * 1000))
+    reads = float(s.get("reads_per_month") or writes * 10)
+    return {
+        "storage_gb": stored,
+        "writes_k": Q(writes / 1e3, f"{_n(writes)} objects written a month (about 1 MB each)"),
+        "reads_k": Q(reads / 1e3, f"{_n(reads)} reads a month"),
+    }
+
+
+def _relational_db(comp, s, req_m, ctx: Context) -> Usage:
+    big = ctx.users >= 300_000 or ctx.requests_month >= 600 * SECONDS * 0.3
+    small = ctx.users < 30_000 and ctx.requests_month < 50 * SECONDS * 0.3
+    size = "large" if big else "small" if small else "medium"
+    multi = s.get("multi_az", ctx.availability >= 99.9)
+    return {
+        "db_size": size,
+        "db_az": "multi" if multi else "single",
+        "db_hours": Q(
+            HOURS, f"one {size} instance" + (" with a standby in another zone" if multi else "")
+        ),
+        "storage_gb": _storage(comp, ctx, max(20, ctx.data_gb)),
+    }
+
+
+def _key_value_db(comp, s, req_m, ctx: Context) -> Usage:
+    writes = float(s.get("writes_per_month") or req_m * 0.2)
+    reads = float(s.get("reads_per_month") or req_m)
+    return {
+        "write_units_m": Q(writes / 1e6, f"{_n(writes / 1e6)}M writes of up to 1 KB"),
+        "read_units_m": Q(reads / 1e6, f"{_n(reads / 1e6)}M reads"),
+        "request_units_m": Q((writes * 5 + reads) / 1e6, "5 RU per write, 1 RU per read"),
+        "storage_gb": _storage(comp, ctx, max(5, ctx.data_gb / 4)),
+    }
+
+
+def _cache(comp, s, req_m, ctx: Context) -> Usage:
+    memory = float(s.get("node_memory_gb") or 2)
+    nodes = int(s.get("nodes") or (2 if ctx.availability >= 99.9 else 1))
+    return {
+        "cache_size": "small" if memory <= 3 else "large",
+        "cache_node_hours": Q(nodes * HOURS, f"{nodes} node(s) with about {_n(memory)} GB"),
+        "cache_hours": Q(HOURS, f"one cache with about {_n(memory)} GB"),
+        "cache_gb_hours": Q(max(1, memory) * HOURS, f"{_n(max(1, memory))} GB of capacity"),
+    }
+
+
+def _vector_search(comp, s, req_m, ctx: Context) -> Usage:
+    return {"vector_hours": Q(HOURS, "always on")}
+
+
+def _data_warehouse(comp, s, req_m, ctx: Context) -> Usage:
+    stored = _storage(comp, ctx, max(100, ctx.data_gb))
+    return {
+        "query_hours": Q(60, "about 2 hours of queries a day"),
+        "storage_gb": stored,
+        "tib_scanned": Q(max(0.5, stored.value * 30 / 1024), "data scanned about 30 times a month"),
+    }
+
+
+def _identity(comp, s, req_m, ctx: Context) -> Usage:
+    mau = float(s.get("monthly_active_users") or ctx.users)
+    return {"mau": Q(mau, f"{_n(mau)} monthly active users")}
+
+
+def _secrets(comp, s, req_m, ctx: Context) -> Usage:
+    return {
+        "secrets": Q(5, "five secrets"),
+        "secret_calls_10k": Q(req_m * 0.01 / 1e4, "cached; about 1 call per 100 requests"),
+    }
+
+
+def _monitoring(comp, s, req_m, ctx: Context) -> Usage:
+    logs = float(s.get("log_ingest_gb_per_month") or max(5, ctx.users / 5000))
+    return {
+        "logs_gb": Q(logs, f"{_n(logs)} GB of logs a month"),
+        "alarms": Q(10, "ten alarms"),
+    }
+
+
+def _container_registry(comp, s, req_m, ctx: Context) -> Usage:
+    return {"registry_gb": Q(5, "about 5 GB of images")}
+
+
+def _ci_build(comp, s, req_m, ctx: Context) -> Usage:
+    return {
+        "build_minutes": Q(300, "60 builds of 5 minutes a month"),
+        "extra_parallel_jobs": Q(0, "fits in the free parallel job"),
+    }
+
+
+def _cd_deploy(comp, s, req_m, ctx: Context) -> Usage:
+    return {
+        "pipeline_minutes": Q(600, "60 releases of about 10 minutes"),
+        "pipelines": Q(1, "one delivery pipeline"),
+    }
+
+
+USAGE = {
+    "dns": _dns,
+    "cdn": _cdn,
+    "waf": _waf,
+    "load-balancer": _load_balancer,
+    "api-gateway": _api_gateway,
+    "container-service": _containers,
+    "kubernetes": _kubernetes,
+    "serverless-function": _functions,
+    "ai-guardrails": _guardrails,
+    "archive-storage": _archive,
+    "backup": _backup,
+    "key-management": _key_management,
+    "audit-logging": _audit_logging,
+    "access-governance": _access_governance,
+    "dev-environment": _developer_seats,
+    "ai-coding-assistant": _developer_seats,
+    "llm-gateway": _llm_gateway,
+    "agent-orchestration": _agent_orchestration,
+    "llm-observability": _llm_observability,
+    "llm-inference": _llm_inference,
+    "message-queue": _message_queue,
+    "event-bus": _event_bus,
+    "stream": _stream,
+    "workflow": _workflow,
+    "batch-etl": _batch_etl,
+    "object-storage": _object_storage,
+    "relational-db": _relational_db,
+    "key-value-db": _key_value_db,
+    "cache": _cache,
+    "vector-search": _vector_search,
+    "data-warehouse": _data_warehouse,
+    "identity": _identity,
+    "secrets": _secrets,
+    "monitoring": _monitoring,
+    "container-registry": _container_registry,
+    "ci-build": _ci_build,
+    "cd-deploy": _cd_deploy,
+}
+
+
+def usage(comp, ctx: Context) -> Usage:
+    """Neutral monthly quantities for one component."""
+    s = comp.sizing or {}
+    req_m = s.get("requests_per_month") or ctx.requests_month
+    out: Usage = {"months": Q(1, "one per month"), "hours": Q(HOURS, "always on")}
+    rule = USAGE.get(comp.capability)
+    return out | rule(comp, s, req_m, ctx) if rule else out
 
 
 # --- estimate -------------------------------------------------------------------------------

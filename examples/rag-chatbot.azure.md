@@ -103,7 +103,7 @@ Chat assistant that answers from your own documents using retrieval-augmented ge
 
 ## Estimated cost
 
-About **$559 a month** on demand (West US 2 list prices as of 2026-10-03; Azure Retail Prices API).
+About **$559 a month** on demand (West US 2 list prices as of 2026-10-09; Azure Retail Prices API).
 
 | Period | On demand | With commitments |
 |---|---:|---:|

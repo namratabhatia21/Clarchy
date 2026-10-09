@@ -2,7 +2,7 @@
 # Prices workflow refreshes it. Names, categories and summaries are the provider's.
 provider: gcp
 source: https://cloud.google.com/products/
-as_of: '2026-10-03'
+as_of: '2026-10-09'
 services:
 - name: Agent Search
   category: AI and Machine Learning
@@ -16,18 +16,18 @@ services:
   category: AI and Machine Learning
   summary: Build conversational AI with both deterministic and gen AI functionality.
   url: https://cloud.google.com/gemini-enterprise-cx/cx-agent-studio
-- name: Gemini Enterprise Agent Platform
-  category: AI and Machine Learning
-  summary: Unified platform for ML models, generative AI, and agent building.
-  url: https://cloud.google.com/products/gemini-enterprise-agent-platform
-- name: Gemini Enterprise app
+- name: Gemini for business
   category: AI and Machine Learning
   summary: Secure platform to discover, create, run, and govern AI agents for employees.
   url: https://cloud.google.com/gemini-enterprise
-- name: Gemini Enterprise for Customer Experience
+- name: Gemini for customer experience
   category: AI and Machine Learning
   summary: Build and manage agents that live across the entire customer lifecycle.
   url: https://cloud.google.com/gemini-enterprise-cx
+- name: Gemini platform
+  category: AI and Machine Learning
+  summary: Unified platform for ML models, generative AI, and agent building.
+  url: https://cloud.google.com/products/gemini-enterprise-agent-platform
 - name: Speech-to-Text
   category: AI and Machine Learning
   summary: Speech recognition and transcription across 125 languages.

@@ -2,7 +2,7 @@
 # Prices workflow refreshes it. Names, categories and summaries are the provider's.
 provider: gcp
 source: https://cloud.google.com/products/
-as_of: '2026-10-09'
+as_of: '2026-10-19'
 services:
 - name: Agent Search
   category: AI and Machine Learning
@@ -163,7 +163,7 @@ services:
 - name: AlloyDB for PostgreSQL
   category: Databases
   summary: Fully managed, PostgreSQL-compatible database for enterprise workloads.
-  url: https://cloud.google.com/alloydb
+  url: https://cloud.google.com/products/alloydb
 - name: Bigtable
   category: Databases
   summary: Cloud-native wide-column database for large-scale, low-latency workloads.
@@ -212,10 +212,6 @@ services:
   category: Developer Tools
   summary: Managed and secure development environments in the cloud.
   url: https://cloud.google.com/workstations
-- name: Gemini Code Assist
-  category: Developer Tools
-  summary: AI-powered assistant available across Google Cloud and your IDE.
-  url: https://cloud.google.com/products/gemini/code-assist
 - name: Infrastructure Manager
   category: Developer Tools
   summary: Automate infrastructure management with Terraform.

@@ -102,7 +102,7 @@ Chat assistant that answers from your own documents using retrieval-augmented ge
 
 ## Estimated cost
 
-About **$487 a month** on demand (US West (Oregon) list prices as of 2026-10-08; AWS Price List API).
+About **$487 a month** on demand (US West (Oregon) list prices as of 2026-10-16; AWS Price List API).
 
 | Period | On demand | With commitments |
 |---|---:|---:|

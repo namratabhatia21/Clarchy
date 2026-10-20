@@ -6,7 +6,7 @@ provider: aws
 currency: USD
 price_region: US East (N. Virginia)
 region_code: us-east-1
-as_of: '2026-10-16'
+as_of: '2026-10-20'
 source: AWS Price List API
 verified: true
 calculator: https://calculator.aws/
@@ -239,8 +239,9 @@ prices:
   rds.large.single:
     price: 0.337
     unit: db.m7g.xlarge Single-AZ hour
-    sku: D6JSGVPE5NWG9EUC
-    description: $ 0.337 per RDS db.m7g.xlarge Single-AZ instance hour (or partial hour) running PostgreSQL
+    sku: M7QEVJU3HSBY2HKN
+    description: $ 0.337 per RDS db.m7g.xlarge Single-AZ unused capacity reservation hour (or partial
+      hour) for PostgreSQL
     commit_1yr: 0.2595
     commit_3yr: 0.185356
   rds.medium.multi:
@@ -253,8 +254,9 @@ prices:
   rds.medium.single:
     price: 0.168
     unit: db.m7g.large Single-AZ hour
-    sku: SHZU9RWDC2H76ATX
-    description: $ 0.168 per RDS db.m7g.large Single-AZ instance hour (or partial hour) running PostgreSQL
+    sku: SY7XEAU6AM46QBDG
+    description: $ 0.168 per RDS db.m7g.large Single-AZ unused capacity reservation hour (or partial hour)
+      for PostgreSQL
     commit_1yr: 0.1297
     commit_3yr: 0.092647
   rds.small.multi:
@@ -400,9 +402,9 @@ regions:
       rds.large.multi: {price: 0.674, sku: WB6ZPUBHP86DDV3N, commit_1yr: 0.519, commit_3yr: 0.37065}
       rds.large.single: {price: 0.337, sku: TAHFP75YHWPYRX76, commit_1yr: 0.2595, commit_3yr: 0.185356}
       rds.medium.multi: {price: 0.337, sku: MY3E97TS95URTDBH, commit_1yr: 0.2595, commit_3yr: 0.185356}
-      rds.medium.single: {price: 0.168, sku: MM6V2MDAAZ3EXFYC, commit_1yr: 0.1297, commit_3yr: 0.092647}
+      rds.medium.single: {price: 0.168, sku: X9K8J6KHUFRPYASR, commit_1yr: 0.1297, commit_3yr: 0.092647}
       rds.small.multi: {price: 0.129, sku: 2FY9XF3JKXKM38Q7, commit_1yr: 0.093, commit_3yr: 0.062012}
-      rds.small.single: {price: 0.065, sku: N2BHMKBGM78G338C, commit_1yr: 0.0465, commit_3yr: 0.030987}
+      rds.small.single: {price: 0.065, sku: P3ZADCXQEZA3JX7W, commit_1yr: 0.0465, commit_3yr: 0.030987}
       rds.storage_gb.multi: {price: 0.23, sku: FU39TGXWFGQS5CK9}
       rds.storage_gb.single: {price: 0.115, sku: W2B5U7TQ8BTUD7C8}
       redshift.rpu_hours: {price: 0.36, sku: KQ3J5VYQJZ5QMG9Z, commit_1yr: 0.281}
@@ -427,7 +429,7 @@ regions:
       alb.hours: {price: 0.0252, sku: T29JAP5UEZ7HXAM7}
       alb.lcu_hours: {price: 0.008, sku: YE8QE7GMG9794PDX}
       apigw.requests: {price: 3.5, sku: 97HEGEHSUXEP2W8Y}
-      backup.rds_gb: {price: 0.095, sku: S4E2MMMTRUYQX32A}
+      backup.rds_gb: {price: 0.095, sku: UBCJZ2HCAE8W2KB8}
       backup.s3_gb: {price: 0.05, sku: JDQ2JARU9VKQTD4M}
       bedrock.embedding_tokens: {price: 0.026004, sku: 3WCTR7VK48VUCXDZ}
       bedrock.input_tokens: {price: 0.069, sku: Q97HZ6Z5TYACNW94}
@@ -464,11 +466,11 @@ regions:
       opensearch.ocu_hours: {price: 0.251, sku: 2YZ5SY9HGB8A5FTN}
       q.developer_seats: {price: 19.0, sku: A6D8DJZQZECVMMY7}
       rds.large.multi: {price: 0.745, sku: PC3E7CPXN7MKWCW6, commit_1yr: 0.5736, commit_3yr: 0.409771}
-      rds.large.single: {price: 0.372, sku: KZAZQ5E9QZ9YQFTR, commit_1yr: 0.2868, commit_3yr: 0.204835}
+      rds.large.single: {price: 0.372, sku: M7BT8THAFMHCERS9, commit_1yr: 0.2868, commit_3yr: 0.204835}
       rds.medium.multi: {price: 0.372, sku: 7RN388HSD7WZHDRX, commit_1yr: 0.2868, commit_3yr: 0.204835}
-      rds.medium.single: {price: 0.186, sku: Q4KKGG349QU4QCK8, commit_1yr: 0.1434, commit_3yr: 0.102418}
+      rds.medium.single: {price: 0.186, sku: VN9DF4SXT4YY4WYC, commit_1yr: 0.1434, commit_3yr: 0.102418}
       rds.small.multi: {price: 0.138, sku: XD54R8M4F2H4C2N5, commit_1yr: 0.0913, commit_3yr: 0.060841}
-      rds.small.single: {price: 0.069, sku: NWEQQDNM26YFTFCG, commit_1yr: 0.0457, commit_3yr: 0.030421}
+      rds.small.single: {price: 0.069, sku: CT4AJZ2BEFRYG97X, commit_1yr: 0.0457, commit_3yr: 0.030421}
       rds.storage_gb.multi: {price: 0.254, sku: EAU4ZF82RTWHAEHF}
       rds.storage_gb.single: {price: 0.127, sku: S32D6FQC3879C222}
       redshift.rpu_hours: {price: 0.387, sku: 7VUP54QV6J9B4DTZ, commit_1yr: 0.302}
@@ -598,7 +600,7 @@ regions:
       rds.large.multi: {price: 0.7808, sku: P2AMBAQ6P9YPEQEY, commit_1yr: 0.6012, commit_3yr: 0.429426}
       rds.large.single: {price: 0.3904, sku: TUWBZQDG953VSTB3, commit_1yr: 0.3006, commit_3yr: 0.214744}
       rds.medium.multi: {price: 0.3904, sku: W77TJC2U3HZVFB82, commit_1yr: 0.3006, commit_3yr: 0.214744}
-      rds.medium.single: {price: 0.1952, sku: VF4N946AQ7VDQSE6, commit_1yr: 0.1503, commit_3yr: 0.107391}
+      rds.medium.single: {price: 0.1952, sku: GEUW8K3P2WYZXCUA, commit_1yr: 0.1503, commit_3yr: 0.107391}
       rds.small.multi: {price: 0.145, sku: VKNEYG4S5TJEYQMC, commit_1yr: 0.1043, commit_3yr: 0.068018}
       rds.small.single: {price: 0.072, sku: H6U5RNXSENY7QJ2W, commit_1yr: 0.0521, commit_3yr: 0.034009}
       rds.storage_gb.multi: {price: 0.266, sku: W97UKG6D36R4UDJV}
@@ -662,11 +664,11 @@ regions:
       opensearch.ocu_hours: {price: 0.2472, sku: 6KR4TCVGRF9NN97J}
       q.developer_seats: {price: 19.0, sku: F6YMUK53VNDYS94K}
       rds.large.multi: {price: 0.958, sku: 7QRZUKDEY9DA2DWJ, commit_1yr: 0.7377, commit_3yr: 0.52697}
-      rds.large.single: {price: 0.479, sku: UMQTXMYUA6R5JEAQ, commit_1yr: 0.3688, commit_3yr: 0.263435}
+      rds.large.single: {price: 0.479, sku: UDY9ES6YEUY64CJQ, commit_1yr: 0.3688, commit_3yr: 0.263435}
       rds.medium.multi: {price: 0.479, sku: HFNZW7VBD7GQ6C96, commit_1yr: 0.3688, commit_3yr: 0.263435}
-      rds.medium.single: {price: 0.24, sku: 6WK6TBCPUM6HJA2X, commit_1yr: 0.1844, commit_3yr: 0.131768}
+      rds.medium.single: {price: 0.24, sku: ZPVXSCK6G2J252EK, commit_1yr: 0.1844, commit_3yr: 0.131768}
       rds.small.multi: {price: 0.167, sku: XUYNKK7WVYNCNH6R, commit_1yr: 0.1321, commit_3yr: 0.100352}
-      rds.small.single: {price: 0.084, sku: 5PNHUMTVEBKPVQP3, commit_1yr: 0.066, commit_3yr: 0.050176}
+      rds.small.single: {price: 0.084, sku: D4FFEFVK93KTQAA7, commit_1yr: 0.066, commit_3yr: 0.050176}
       rds.storage_gb.multi: {price: 0.262, sku: XM7MWF7WAQDJ997K}
       rds.storage_gb.single: {price: 0.131, sku: 7Z4F2SQPHDHNHDBP}
       redshift.rpu_hours: {price: 0.4275, sku: 56EXKQ8EFQQR6DBP, commit_1yr: 0.333}
@@ -691,7 +693,7 @@ regions:
       alb.hours: {price: 0.0252, sku: UXD3JNG6UAM79CW6}
       alb.lcu_hours: {price: 0.008, sku: 45KY3J5YX2QM6KS7}
       apigw.requests: {price: 4.25, sku: GVUAQ6EVG8QNVVZQ}
-      backup.rds_gb: {price: 0.095, sku: HMRFNSC9XFMZZH67}
+      backup.rds_gb: {price: 0.095, sku: 4HYE5QKNERY43R7Y}
       backup.s3_gb: {price: 0.06, sku: 5YF73C5E27ZCV8H3}
       bedrock.embedding_tokens: {price: 0.028, sku: J2CRZZCGSZ9UJNHZ}
       bedrock.input_tokens: {price: 0.081, sku: VZHPZBZDSTK6X8JY}
@@ -732,7 +734,7 @@ regions:
       rds.medium.multi: {price: 0.468, sku: VKVT2TSR7SXUP3BB, commit_1yr: 0.3607, commit_3yr: 0.257605}
       rds.medium.single: {price: 0.234, sku: 8W5CS8WBUSEKDU63, commit_1yr: 0.1803, commit_3yr: 0.128822}
       rds.small.multi: {price: 0.203, sku: 3G8THFFBJ944M2HP, commit_1yr: 0.1605, commit_3yr: 0.117842}
-      rds.small.single: {price: 0.102, sku: MRHX8CSFGNNN9JPV, commit_1yr: 0.0803, commit_3yr: 0.058952}
+      rds.small.single: {price: 0.102, sku: D94PPPNBTD4YU2DF, commit_1yr: 0.0803, commit_3yr: 0.058952}
       rds.storage_gb.multi: {price: 0.276, sku: BGF4DVRTWCBBXHUW}
       rds.storage_gb.single: {price: 0.138, sku: FXXDJWB23UZKQHCN}
       redshift.rpu_hours: {price: 0.45, sku: 7A79VTPS9D65F5CM, commit_1yr: 0.351}
@@ -757,7 +759,7 @@ regions:
       alb.hours: {price: 0.0252, sku: M84CYHYUVJ4USFHD}
       alb.lcu_hours: {price: 0.008, sku: 6CFSD9EDEA5XS33F}
       apigw.requests: {price: 3.5, sku: VA3SCD9N9YMS3UQ3}
-      backup.rds_gb: {price: 0.095, sku: EDVYJXAR2UJAPMW5}
+      backup.rds_gb: {price: 0.095, sku: U4WJ572EKHWWS553}
       backup.s3_gb: {price: 0.06, sku: V53XGAD44CQCKA5V}
       bedrock.embedding_tokens: {price: 0.026004, sku: G5Z77SJV36KW79WS}
       bedrock.input_tokens: {price: 0.063, sku: VE26ZEBZ95PNKV6H}

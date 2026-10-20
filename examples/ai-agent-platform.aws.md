@@ -122,7 +122,7 @@ Tool-using AI agents behind a chat API, with an LLM gateway for model routing an
 
 ## Estimated cost
 
-About **$1,085 a month** on demand (US East (N. Virginia) list prices as of 2026-10-16; AWS Price List API).
+About **$1,085 a month** on demand (US East (N. Virginia) list prices as of 2026-10-20; AWS Price List API).
 
 | Period | On demand | With commitments |
 |---|---:|---:|

@@ -2,7 +2,7 @@
 # Prices workflow refreshes it. Names, categories and summaries are the provider's.
 provider: aws
 source: https://aws.amazon.com/products/
-as_of: '2026-10-20'
+as_of: '2026-11-13'
 services:
 - name: Amazon Athena
   category: Analytics

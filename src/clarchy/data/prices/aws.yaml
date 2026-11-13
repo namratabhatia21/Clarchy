@@ -6,7 +6,7 @@ provider: aws
 currency: USD
 price_region: US East (N. Virginia)
 region_code: us-east-1
-as_of: '2026-10-20'
+as_of: '2026-11-13'
 source: AWS Price List API
 verified: true
 calculator: https://calculator.aws/
@@ -627,7 +627,7 @@ regions:
       alb.hours: {price: 0.0239, sku: WJ2MHASNP2ZNKFXX}
       alb.lcu_hours: {price: 0.008, sku: HFFD75W4GFXQPHZR}
       apigw.requests: {price: 3.5, sku: AEUDCPQMKMJHSZGF}
-      backup.rds_gb: {price: 0.095, sku: RSQ3HEJ624M9G8P6}
+      backup.rds_gb: {price: 0.095, sku: B4AYZYXV9DNWFM9N}
       backup.s3_gb: {price: 0.055, sku: AVHMJEAFQUVAGUGJ}
       bedrock.embedding_tokens: {price: 0.024, sku: 2XPPP4SFDN73K3D3}
       bedrock.input_tokens: {price: 0.071, sku: PY5E8METEQZFRRSJ}
@@ -668,7 +668,7 @@ regions:
       rds.medium.multi: {price: 0.479, sku: HFNZW7VBD7GQ6C96, commit_1yr: 0.3688, commit_3yr: 0.263435}
       rds.medium.single: {price: 0.24, sku: ZPVXSCK6G2J252EK, commit_1yr: 0.1844, commit_3yr: 0.131768}
       rds.small.multi: {price: 0.167, sku: XUYNKK7WVYNCNH6R, commit_1yr: 0.1321, commit_3yr: 0.100352}
-      rds.small.single: {price: 0.084, sku: D4FFEFVK93KTQAA7, commit_1yr: 0.066, commit_3yr: 0.050176}
+      rds.small.single: {price: 0.084, sku: 5PNHUMTVEBKPVQP3, commit_1yr: 0.066, commit_3yr: 0.050176}
       rds.storage_gb.multi: {price: 0.262, sku: XM7MWF7WAQDJ997K}
       rds.storage_gb.single: {price: 0.131, sku: 7Z4F2SQPHDHNHDBP}
       redshift.rpu_hours: {price: 0.4275, sku: 56EXKQ8EFQQR6DBP, commit_1yr: 0.333}

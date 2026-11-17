@@ -93,7 +93,7 @@ Uploads and events trigger asynchronous processing through a queue and a workflo
 
 ## Estimated cost
 
-About **$308 a month** on demand (Asia Pacific (Mumbai) list prices as of 2026-11-13; AWS Price List API).
+About **$308 a month** on demand (Asia Pacific (Mumbai) list prices as of 2026-11-17; AWS Price List API).
 
 | Period | On demand | With commitments |
 |---|---:|---:|

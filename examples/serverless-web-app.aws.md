@@ -88,7 +88,7 @@ Single-page app with a serverless API, for spiky or low traffic where paying per
 
 ## Estimated cost
 
-About **$135 a month** on demand (US East (N. Virginia) list prices as of 2026-11-13; AWS Price List API).
+About **$135 a month** on demand (US East (N. Virginia) list prices as of 2026-11-17; AWS Price List API).
 
 | Period | On demand | With commitments |
 |---|---:|---:|

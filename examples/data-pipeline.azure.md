@@ -79,7 +79,7 @@ Streams application events into a data lake, transforms them on a schedule and s
 
 ## Estimated cost
 
-About **$2,376 a month** on demand (Germany West Central list prices as of 2026-11-17; Azure Retail Prices API).
+About **$2,376 a month** on demand (Germany West Central list prices as of 2026-11-18; Azure Retail Prices API).
 
 | Period | On demand | With commitments |
 |---|---:|---:|

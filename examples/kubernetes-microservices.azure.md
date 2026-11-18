@@ -112,7 +112,7 @@ Containerised microservices on a managed Kubernetes cluster, with queue-driven w
 
 ## Estimated cost
 
-About **$2,760 a month** on demand (North Europe list prices as of 2026-11-17; Azure Retail Prices API).
+About **$2,760 a month** on demand (North Europe list prices as of 2026-11-18; Azure Retail Prices API).
 
 | Period | On demand | With commitments |
 |---|---:|---:|

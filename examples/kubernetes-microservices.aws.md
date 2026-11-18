@@ -113,7 +113,7 @@ Containerised microservices on a managed Kubernetes cluster, with queue-driven w
 
 ## Estimated cost
 
-About **$2,566 a month** on demand (Europe (Ireland) list prices as of 2026-11-17; AWS Price List API).
+About **$2,566 a month** on demand (Europe (Ireland) list prices as of 2026-11-18; AWS Price List API).
 
 | Period | On demand | With commitments |
 |---|---:|---:|

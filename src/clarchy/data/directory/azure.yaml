@@ -2,7 +2,7 @@
 # Prices workflow refreshes it. Names, categories and summaries are the provider's.
 provider: azure
 source: https://learn.microsoft.com/en-us/azure/
-as_of: '2026-11-17'
+as_of: '2026-11-18'
 services:
 - name: Azure AI Bot Service
   category: AI + machine learning
@@ -518,6 +518,10 @@ services:
   category: Management and governance
   summary: Enabling quick, repeatable creation of governed environments
   url: https://learn.microsoft.com/en-us/azure/governance/blueprints/
+- name: Azure Catalyst
+  category: Management and governance
+  summary: Easily discover, assess, right-size, and migrate your on-premises VMs to Azure
+  url: https://learn.microsoft.com/en-us/azure/migrate/
 - name: Azure Cloud Shell
   category: Management and governance
   summary: Streamline Azure administration with a browser-based shell
@@ -534,10 +538,6 @@ services:
   category: Management and governance
   summary: Simplify management of cloud offerings
   url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/managed-applications/
-- name: Azure Migrate
-  category: Management and governance
-  summary: Easily discover, assess, right-size, and migrate your on-premises VMs to Azure
-  url: https://learn.microsoft.com/en-us/azure/migrate/
 - name: Azure Policy
   category: Management and governance
   summary: Implement corporate governance and standards at scale for Azure resources

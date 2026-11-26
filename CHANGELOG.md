@@ -5,7 +5,7 @@ Notable changes to Clarchy, newest first. The format follows
 [Semantic Versioning](https://semver.org/). Each release on GitHub takes its notes from
 the version's section here.
 
-## [0.1.0] - 2026-10-02
+## [0.1.0] - 2026-11-26
 
 The first public release.
 
@@ -31,7 +31,7 @@ The first public release.
 - A command-line tool (`clarchy plan`, `serve`, `mcp`, `export-site` and more) and an
   MCP server for Claude Code, Claude Desktop and other MCP clients.
 - A static site that plans in the browser with Pyodide (clarchy.com), a single-file
-  export for static hosts, and a mirror on Hugging Face Spaces.
+  export for static hosts.
 - Privacy, cookie and terms pages, a feedback form, and accessibility checked with
   axe-core against WCAG 2.2 AA.
 

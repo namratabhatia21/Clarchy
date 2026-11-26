@@ -297,13 +297,6 @@ variables): `make site` then writes only a Coming soon page, served at every add
 Previews of other branches keep building the full site. Delete the variable and redeploy to
 bring the site back.
 
-The `Space` workflow mirrors the site to the Hugging Face Space `bhatianamrata/clarchy`,
-a static Space. It builds the site as one page
-(`clarchy export-site --single-file`, which needs no server-side addresses) and publishes
-it with [scripts/hf_space.py](scripts/hf_space.py) on every push to the default branch and
-each morning after the price refresh. It needs the repository secret `HF_TOKEN`, a Hugging
-Face token that may write to the Space; without it the job is skipped.
-
 ## Known limitations
 
 - **The agent has only been tested against scripted models** (Claude-style and

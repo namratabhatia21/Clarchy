@@ -7,8 +7,7 @@
 The public site clarchy.com and how it is built and deployed: the static pages, the
 planner that runs in the visitor's browser, the third-party code and services the browser
 uses, and the GitHub and Cloudflare pipeline that publishes it. Out of scope: the local
-web app (`clarchy serve`) and the MCP server, which run on the user's own machine, and the
-Hugging Face Space mirror, which Hugging Face serves.
+web app (`clarchy serve`) and the MCP server, which run on the user's own machine.
 
 ## 2. Data flow
 

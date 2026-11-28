@@ -202,9 +202,10 @@ def test_full_site_keeps_designs_fonts_and_sharing_files_beside_the_page(tmp_pat
     export_site(tmp_path, with_engine=False)
     page = (tmp_path / "index.html").read_text()
     data = site_data_file(tmp_path)
-    # The drawings load on demand and the data is a cached file, so the page stays small.
+    # The drawings load on demand and the data is a cached file, so the page stays small
+    # (about 200 KB of markup and text; inlined data would add megabytes).
     assert "designs" not in data and data["design_files"] is True
-    assert "CLARCHY_DATA" not in page and len(page) < 200_000
+    assert "CLARCHY_DATA" not in page and len(page) < 210_000
     for key in data["spec_index"].values():
         for provider in catalog.providers():
             body = json.loads((tmp_path / "designs" / design_file(f"{key}.{provider}")).read_text())

@@ -18,7 +18,8 @@ planner does the same job with no model, so Clarchy always works offline.
 [Pyodide](https://pyodide.org). The samples under the brief replay a run of the rule-based
 planner recorded when the site was built. A brief you type or upload, or a sample with a
 model chosen, is planned live in your browser: by the rule-based planner, or by an
-open-source model on Hugging Face or any OpenAI-compatible endpoint, with your own token.
+open-source model on Hugging Face, a Mistral model or any OpenAI-compatible endpoint, with
+your own token.
 To plan with Claude, or with other MCP servers attached, run Clarchy yourself (below).
 
 Built by [Namrata Bhatia](https://www.linkedin.com/in/namratabhatia21/) as a side project.
@@ -68,7 +69,7 @@ model never draws the diagram or invents services: it can only use capabilities 
 catalog ([ADR 0004](docs/decisions/0004-agent-designs-with-mcp-tools.md)).
 
 The agent runs on Claude (the Claude API or Amazon Bedrock) or on any OpenAI-compatible
-endpoint (Hugging Face Inference Providers, Ollama, vLLM, LM Studio). Requests and replies
+endpoint (Hugging Face Inference Providers, Mistral, Ollama, vLLM, LM Studio). Requests and replies
 are translated to one format, so the same loop and checks apply to every model
 (`planner/openai_compat.py`).
 
@@ -103,6 +104,13 @@ Inference Providers)
 ```bash
 export HF_TOKEN=hf_...                # default model: Qwen/Qwen2.5-72B-Instruct
 export CLARCHY_MODEL=...              # optional: any chat model with tool calling
+```
+
+**Mistral** (an API key from [console.mistral.ai](https://console.mistral.ai/api-keys))
+
+```bash
+export MISTRAL_API_KEY=...            # default model: mistral-large-latest
+export CLARCHY_LLM=mistral            # only needed if ANTHROPIC_API_KEY or HF_TOKEN is also set
 ```
 
 **Any other OpenAI-compatible endpoint** (vLLM, LM Studio, a hosted API)

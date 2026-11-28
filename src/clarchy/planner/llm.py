@@ -6,9 +6,10 @@ transport this thin means the agent loop is the same whether Claude is reached t
 Anthropic API or Amazon Bedrock, and tests can script responses without a network.
 
 Configuration (environment):
-  CLARCHY_LLM    anthropic | bedrock | huggingface | ollama | openai-compatible | rules
-                     (default: anthropic when ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN is set,
-                     huggingface when HF_TOKEN is set, otherwise rules)
+  CLARCHY_LLM    anthropic | bedrock | huggingface | mistral | ollama | openai-compatible
+                     | rules (default: anthropic when ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN
+                     is set, huggingface when HF_TOKEN is set, mistral when MISTRAL_API_KEY is
+                     set, otherwise rules)
   CLARCHY_LLM_BASE_URL, CLARCHY_LLM_API_KEY   for ollama / openai-compatible endpoints
   CLARCHY_MODEL  model id (default: DEFAULT_MODEL below; on Bedrock, the same id with
                      the "anthropic." prefix)
@@ -102,6 +103,8 @@ def llm_from_env() -> LLM | None:
             choice = "anthropic"
         elif os.environ.get("HF_TOKEN"):
             choice = "huggingface"
+        elif os.environ.get("MISTRAL_API_KEY"):
+            choice = "mistral"
         else:
             choice = "rules"
     model = os.environ.get("CLARCHY_MODEL") or None
@@ -109,7 +112,7 @@ def llm_from_env() -> LLM | None:
         return AnthropicLLM(model=model or DEFAULT_MODEL)
     if choice == "bedrock":
         return BedrockLLM(model=model)
-    if choice in ("huggingface", "ollama", "openai-compatible"):
+    if choice in ("huggingface", "mistral", "ollama", "openai-compatible"):
         from clarchy.planner import openai_compat as oc
 
         if choice == "huggingface":
@@ -118,6 +121,12 @@ def llm_from_env() -> LLM | None:
                 raise LLMError("Set HF_TOKEN to use open-source models on Hugging Face.")
             name = model or oc.HUGGING_FACE_MODEL
             return oc.OpenAICompatLLM(name, oc.HUGGING_FACE_URL, token, f"{name} (Hugging Face)")
+        if choice == "mistral":
+            key = os.environ.get("MISTRAL_API_KEY") or os.environ.get("CLARCHY_LLM_API_KEY")
+            if not key:
+                raise LLMError("Set MISTRAL_API_KEY to use Mistral models.")
+            name = model or oc.MISTRAL_MODEL
+            return oc.OpenAICompatLLM(name, oc.MISTRAL_URL, key, f"{name} (Mistral)")
         if choice == "ollama":
             name = model or oc.OLLAMA_MODEL
             url = os.environ.get("CLARCHY_LLM_BASE_URL") or oc.OLLAMA_URL
@@ -130,5 +139,5 @@ def llm_from_env() -> LLM | None:
         return None
     raise LLMError(
         f"Unknown CLARCHY_LLM value {choice!r}; use anthropic, bedrock, huggingface, "
-        "ollama, openai-compatible or rules."
+        "mistral, ollama, openai-compatible or rules."
     )

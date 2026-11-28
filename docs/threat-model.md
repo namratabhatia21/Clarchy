@@ -22,7 +22,7 @@ flowchart LR
   Site[clarchy.com<br/>Cloudflare static assets] -- HTTPS: pages, scripts, data --> Page
   CDN[cdn.jsdelivr.net<br/>Pyodide, versioned folder] -- scripts, packages --> Engine
   PyPI[PyPI<br/>pypdf, pinned] -- wheel, for PDFs only --> Engine
-  Engine -- brief + token, when the visitor picks a model --> Model[Model endpoint<br/>Hugging Face, other, or Ollama on localhost]
+  Engine -- brief + token, when the visitor picks a model --> Model[Model endpoint<br/>Hugging Face, Mistral, other, or Ollama on localhost]
   Page <--> Store
   Page <--> Engine
 

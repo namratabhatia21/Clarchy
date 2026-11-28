@@ -1,0 +1,17 @@
+title: Mobile backend (Serverless Applications Lens)
+source: https://docs.aws.amazon.com/wellarchitected/latest/serverless-applications-lens/mobile-backend.html
+brief: >
+  The back end of a recipe-sharing mobile app with 200,000 users. Users sign in, keep
+  profile photos and recipes, and the app fetches and updates data through a flexible
+  query API. Users search recipes by keyword with typo tolerance, and the search
+  index must stay in step with every saved change. Some actions call third-party
+  services. The product team tracks sessions and app usage and sends targeted push
+  notifications to groups of users.
+expected_services:
+  - Amazon Cognito
+  - AWS AppSync
+  - Amazon S3
+  - Amazon OpenSearch Service
+  - Amazon DynamoDB
+  - AWS Lambda
+  - Amazon Pinpoint

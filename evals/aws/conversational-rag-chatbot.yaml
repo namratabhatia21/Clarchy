@@ -1,0 +1,17 @@
+title: Guidance for Conversational Chatbots Using Retrieval Augmented Generation on AWS
+source: https://docs.aws.amazon.com/solutions/conversational-chatbots-using-retrieval-augmented-generation-on-aws/
+brief: >
+  An enterprise help chatbot for 5,000 employees that answers questions from the
+  company's intranet pages and policy documents. A crawler indexes the documents so
+  the most relevant passages can be found for each question, and a large language
+  model writes the answer from those passages. Employees use a chat window embedded
+  in a web page. The bot keeps each conversation's history so follow-up questions
+  make sense.
+expected_services:
+  - Amazon CloudFront
+  - Amazon Lex
+  - AWS Lambda
+  - Amazon Kendra
+  - Amazon DynamoDB
+  - Amazon SageMaker AI | Amazon Bedrock  # the diagram shows a SageMaker endpoint
+  - Amazon S3

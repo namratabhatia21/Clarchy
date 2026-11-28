@@ -1,0 +1,20 @@
+title: Generative AI Application Builder on AWS (text use case)
+source: https://docs.aws.amazon.com/solutions/latest/generative-ai-application-builder-on-aws/architecture-overview.html
+brief: >
+  An internal AI chat assistant for 3,000 employees. Staff sign in with company
+  accounts and chat in a web page; answers stream back word by word over a
+  long-lived connection. A large language model writes the answers, and each
+  conversation's history is kept so follow-up questions have context. Requests can
+  arrive in bursts at the start of the working day, so they must be buffered rather
+  than dropped. The platform team needs logs and metrics on usage, latency and
+  errors.
+expected_services:
+  - Amazon CloudFront
+  - Amazon S3
+  - Amazon API Gateway
+  - AWS Lambda
+  - Amazon Cognito
+  - Amazon DynamoDB
+  - Amazon SQS
+  - Amazon Bedrock | Amazon SageMaker AI  # the guide hosts the model on either
+  - Amazon CloudWatch

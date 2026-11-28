@@ -1,0 +1,16 @@
+title: Web application (Serverless Applications Lens)
+source: https://docs.aws.amazon.com/wellarchitected/latest/serverless-applications-lens/web-application.html
+brief: >
+  A browser-based web application for about 30,000 registered users. People sign up,
+  sign in and then create, read, update and delete their own records through a JSON
+  API over HTTPS. The front end is a single-page app of HTML, CSS, JavaScript and
+  images that should load quickly for visitors in several countries. Traffic is
+  spiky, with quiet nights and busy lunchtimes, so we want to pay for use rather than
+  for idle servers, and the team doesn't want to patch any machines.
+expected_services:
+  - Amazon Cognito
+  - Amazon CloudFront
+  - Amazon S3
+  - Amazon API Gateway
+  - AWS Lambda
+  - Amazon DynamoDB

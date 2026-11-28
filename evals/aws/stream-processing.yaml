@@ -1,0 +1,12 @@
+title: Streaming processing (Serverless Applications Lens)
+source: https://docs.aws.amazon.com/wellarchitected/latest/serverless-applications-lens/streaming-processing.html
+brief: >
+  A brand-monitoring service ingests social media posts as they are published, about
+  3,000 posts a second at peak. Each post is processed within seconds to extract
+  hashtags, mentions and trending topics, and the running results are stored so
+  that a reporting screen for business users shows current trends. Load varies a lot
+  during the day and the team wants nothing to manage when it is quiet.
+expected_services:
+  - Amazon Kinesis Data Streams
+  - AWS Lambda
+  - Amazon DynamoDB

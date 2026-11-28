@@ -1,0 +1,27 @@
+title: Modern Serverless Mobile/Web Application Architecture
+source: https://docs.aws.amazon.com/reference-architecture-diagrams/latest/modern-serverless-mobile-web/modern-serverless-mobile-web.html
+brief: >
+  A consumer app on iOS, Android and the web with 500,000 monthly users. Users sign
+  in, and the app reads and writes their data through one flexible query API with
+  live updates pushed to other devices. Users can search everything they have saved.
+  Some business logic is an existing service packaged as a container, reached
+  privately from the API. Usage events from the apps are collected continuously into
+  low-cost storage, catalogued and queried with SQL, loaded into a warehouse for
+  reporting, and shown on business dashboards. The marketing team sends targeted
+  push notifications and emails based on that usage.
+expected_services:
+  - Amazon Cognito
+  - AWS Amplify
+  - AWS AppSync
+  - AWS Lambda
+  - Amazon DynamoDB
+  - Amazon OpenSearch Service | Amazon Elasticsearch Service
+  - Amazon API Gateway
+  - Amazon ECS on AWS Fargate
+  - Amazon Redshift
+  - Amazon Kinesis Data Firehose | Amazon Data Firehose
+  - Amazon S3
+  - Amazon Athena
+  - AWS Glue
+  - Amazon QuickSight
+  - Amazon Pinpoint

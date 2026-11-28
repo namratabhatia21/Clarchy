@@ -179,6 +179,16 @@ services:
     fidelity: exact
     icon: Amazon-ElastiCache
     docs: https://docs.aws.amazon.com/elasticache/
+  search:
+    service: Amazon OpenSearch Service (serverless search collection)
+    short: AOS
+    fidelity: exact
+    icon: Amazon-OpenSearch-Service
+    alternatives: [OpenSearch Service managed domains, Amazon CloudSearch]
+    note: >-
+      Priced as a serverless search collection (2 OCUs minimum); a steady, large index is
+      cheaper on a managed domain with reserved instances.
+    docs: https://docs.aws.amazon.com/opensearch-service/
   vector-search:
     service: Amazon OpenSearch Serverless (vector)
     short: AOS

@@ -47,6 +47,7 @@ ROLE = {
     "relational-db": "read and write records",
     "key-value-db": "read and write items",
     "cache": "read and refresh cached results",
+    "search": "index and search records",
     "vector-search": "search similar content",
     "data-warehouse": "load data for reporting",
     "event-autoscaling": "report the backlog",

@@ -262,7 +262,24 @@ pip install -e ".[dev]"
 make check       # ruff and pytest
 make examples    # regenerate examples/
 make site        # build the static site into site/
+make eval        # compare designs with AWS reference architectures
 ```
+
+## Evaluation
+
+`clarchy eval evals/aws` checks Clarchy's designs against reference architectures AWS has
+published. Each case in [evals/aws](evals/aws/README.md) is a brief written from one
+reference, with a link to it and the services its diagram shows. Clarchy plans the
+brief, maps the design to AWS, and reports:
+
+- **recall**: how many of the reference's services the design has (the main score);
+- **precision**: how many of the design's services the reference shows (the
+  build-and-deploy toolchain is left out, as reference diagrams rarely draw it).
+
+The report lists, for each case, the services the design missed and the ones the
+reference doesn't show. `--rules` uses the rule-based planner; without it, the model
+configured for `clarchy plan` designs. `--min-recall 0.7` fails below that score. The
+tests keep the rule-based planner's recall at or above `evals/aws/baseline.txt`.
 
 ## The static site
 
@@ -302,7 +319,7 @@ bring the site back.
 - **The agent has only been tested against scripted models** (Claude-style and
   OpenAI-style), not against live Claude, Hugging Face or Ollama models in this
   repository's tests. How well it designs depends on the model and on the prompts in
-  `planner/prompts.py`; an evaluation harness is the next piece of work.
+  `planner/prompts.py`; `clarchy eval` measures it against AWS reference architectures.
 - **The rule-based planner reads patterns**, so it misses what it has no pattern for:
   "6,000 technicians" is not read as a user count, for example, and becomes an open
   question.

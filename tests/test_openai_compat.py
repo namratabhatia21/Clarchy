@@ -8,7 +8,7 @@ from helpers import POLICY_DOC, POLICY_SPEC, make_docx
 
 from clarchy import browser
 from clarchy.ingest import from_text
-from clarchy.planner import PlanOptions, run_plan
+from clarchy.planner import PlanOptions, openai_compat, run_plan
 from clarchy.planner.llm import LLMError, llm_from_env
 from clarchy.planner.local_toolbox import LocalToolbox
 from clarchy.planner.openai_compat import OpenAICompatLLM, from_chat, to_chat
@@ -168,6 +168,9 @@ def test_replies_translate_back():
     assert reply["stop_reason"] == "tool_use"
     cut = from_chat({"choices": [{"message": {"content": "partial"}, "finish_reason": "length"}]})
     assert cut["stop_reason"] == "max_tokens"
+    # Mistral's API has a second finish reason for a reply that was cut off.
+    cut = from_chat({"choices": [{"message": {"content": "x"}, "finish_reason": "model_length"}]})
+    assert cut["stop_reason"] == "max_tokens"
 
 
 def test_the_agent_runs_on_an_open_model_with_local_tools():
@@ -221,6 +224,15 @@ def test_environment_picks_open_models(monkeypatch):
     assert llm.base_url == "https://router.huggingface.co/v1" and llm.label.endswith(
         "(Hugging Face)"
     )
+    monkeypatch.delenv("HF_TOKEN")
+    monkeypatch.setenv("MISTRAL_API_KEY", "mk_abc")
+    llm = llm_from_env()
+    assert llm.base_url == "https://api.mistral.ai/v1" and llm.api_key == "mk_abc"
+    assert llm.model == "mistral-large-latest" and llm.label.endswith("(Mistral)")
+    monkeypatch.delenv("MISTRAL_API_KEY")
+    monkeypatch.setenv("CLARCHY_LLM", "mistral")
+    with pytest.raises(LLMError, match="MISTRAL_API_KEY"):
+        llm_from_env()
     monkeypatch.setenv("CLARCHY_LLM", "ollama")
     monkeypatch.setenv("CLARCHY_MODEL", "llama3.1:8b")
     llm = llm_from_env()
@@ -269,3 +281,39 @@ def test_browser_entry_points(tmp_path):
             "message": "The document is empty. Add a description of the app you want to build.",
         }
     ]
+
+
+def test_mistral_in_the_browser(monkeypatch):
+    # Tool call ids as Mistral writes them (nine letters and digits) go back unchanged.
+    server = ChatServer()
+    server.turns = [
+        [call("D681PevKs", "list_patterns", {})],
+        [call("Qx7Lm2Rt9", "submit_design", {"spec_yaml": POLICY_SPEC})],
+    ]
+    monkeypatch.setattr(openai_compat, "_default_transport", lambda: server)
+    request = {
+        "text": DOC,
+        "mode": "mistral",
+        "mistral": {"token": "mk_x", "model": ""},
+        # Settings for another provider are ignored; Mistral's endpoint is fixed.
+        "hf": {"base_url": "https://elsewhere.test/v1"},
+    }
+    events = []
+    asyncio.run(browser.plan(json.dumps(request), lambda e: events.append(json.loads(e))))
+    result = events[-1]
+    assert result["type"] == "result" and result["mode"] == "ai"
+    assert result["model"] == "mistral-large-latest"
+    for url, headers, _ in server.requests:
+        assert url == "https://api.mistral.ai/v1/chat/completions"
+        assert headers["Authorization"] == "Bearer mk_x"
+    design = [body for _, _, body in server.requests if body.get("tools")]
+    last = design[-1]["messages"]
+    assert last[-2]["tool_calls"][0]["id"] == "D681PevKs"
+    assert last[-1] == {
+        "role": "tool",
+        "tool_call_id": "D681PevKs",
+        "content": last[-1]["content"],
+    }
+    # Each tool reply follows its call; no user message comes after a tool message.
+    roles = [m["role"] for m in last]
+    assert all(b != "user" for a, b in zip(roles, roles[1:], strict=False) if a == "tool")

@@ -182,6 +182,12 @@ services:
     fidelity: exact
     alternatives: [Redis]
     docs: https://valkey.io/docs/
+  search:
+    service: OpenSearch
+    short: OS
+    fidelity: exact
+    alternatives: [Elasticsearch, Meilisearch, Typesense]
+    docs: https://opensearch.org/docs/latest/
   vector-search:
     service: pgvector (PostgreSQL)
     short: PGV

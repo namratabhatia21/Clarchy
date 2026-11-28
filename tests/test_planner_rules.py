@@ -140,3 +140,21 @@ def test_region_and_compliance_from_text():
 def test_key_value_data_is_recognised_in_other_words(phrase):
     spec = plan_with_rules("An internal tool for 80,000 staff, packaged as containers. " + phrase)
     assert "key-value-db" in {c.capability for c in spec.components}
+
+
+@pytest.mark.parametrize(
+    ("brief", "streamed"),
+    [
+        ("Devices send 5,000 events per second at peak.", True),
+        ("We ingest about 3,000 social media posts a second.", True),
+        ("Shops send 200 million click events a day.", True),
+        ("The service gets 40 messages a minute.", False),
+        ("The API serves 5,000 requests per second.", False),
+    ],
+)
+def test_a_high_event_rate_means_a_stream(brief, streamed):
+    spec = plan_with_rules("A data service. " + brief)
+    assert ("stream" in {c.capability for c in spec.components}) is streamed
+    if streamed:
+        stream = next(c for c in spec.components if c.capability == "stream")
+        assert stream.evidence and stream.evidence[0] in "A data service. " + brief

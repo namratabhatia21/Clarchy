@@ -157,6 +157,10 @@ aws:
       commitment: ElastiCache reserved nodes
       items:
         - {name: Cache nodes (Valkey), quantity: cache_node_hours, price: "elasticache.{cache_size}"}
+    search:
+      pricing_url: https://aws.amazon.com/opensearch-service/pricing/
+      items:
+        - {name: Indexing and search compute (2 OCUs minimum), quantity: search_hours, price: opensearch.ocu_hours, scale: 2}
     vector-search:
       pricing_url: https://aws.amazon.com/opensearch-service/pricing/
       items:
@@ -300,6 +304,10 @@ azure:
       pricing_url: https://azure.microsoft.com/pricing/details/managed-redis/
       items:
         - {name: Managed Redis cache (replicated), quantity: cache_hours, price: "redis.{cache_size}"}
+    search:
+      pricing_url: https://azure.microsoft.com/pricing/details/search/
+      items:
+        - {name: Search unit (Basic), quantity: search_hours, price: search.unit_hours}
     vector-search:
       pricing_url: https://azure.microsoft.com/pricing/details/search/
       items:
@@ -478,6 +486,11 @@ gcp:
       commitment: Committed use discounts
       items:
         - {name: Memorystore capacity (Standard tier), quantity: cache_gb_hours, price: memorystore.gb_hours}
+    search:
+      pricing_url: https://cloud.google.com/generative-ai-app-builder/pricing
+      items:
+        - {name: Search queries (Standard edition), quantity: search_queries_k, price: vertexsearch.queries_k, free: 10}
+        - {name: Index storage, quantity: search_index_gb, price: vertexsearch.index_gb, free: 10}
     vector-search:
       pricing_url: https://cloud.google.com/vertex-ai/pricing
       items:

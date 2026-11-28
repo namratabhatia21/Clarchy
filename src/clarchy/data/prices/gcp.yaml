@@ -60,6 +60,8 @@ prices:
   firestore.writes: {price: 0.90, unit: 1M document writes, source: https://cloud.google.com/firestore/pricing}
   firestore.storage_gb: {price: 0.15, unit: GiB-month, source: https://cloud.google.com/firestore/pricing}
   memorystore.gb_hours: {price: 0.054, unit: GB-hour (Standard tier), commit_1yr: 0.0432, commit_3yr: 0.0324, source: https://cloud.google.com/memorystore/docs/redis/pricing}
+  vertexsearch.queries_k: {price: 1.5, unit: 1,000 queries (Search Standard edition), source: https://cloud.google.com/generative-ai-app-builder/pricing}
+  vertexsearch.index_gb: {price: 5.0, unit: GiB of raw data indexed per month, source: https://cloud.google.com/generative-ai-app-builder/pricing}
   vectorsearch.node_hours: {price: 0.0938, unit: serving node-hour (e2-standard-2), source: https://cloud.google.com/vertex-ai/pricing#vectorsearch}
   bigquery.tib_scanned: {price: 6.25, unit: TiB scanned (on demand), source: https://cloud.google.com/bigquery/pricing}
   bigquery.storage_gb: {price: 0.02, unit: GiB-month (active), source: https://cloud.google.com/bigquery/pricing}

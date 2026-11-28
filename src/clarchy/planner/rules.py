@@ -131,6 +131,10 @@ NEEDS = {
     r"dev(?:elopment)? environments?)\b",
     "coding_ai": r"\b(copilot|claude code|cursor|amazon q developer|gemini code assist|"
     r"ai coding|coding assistants?|ai pair[- ]programm\w*)\b",
+    "search": r"\b(full[- ]text|keyword search|search (?:by keyword|box|bar|index)|"
+    r"(?:users?|customers?|engineers?|staff|people|visitors|shoppers|agents?) (?:can )?"
+    r"search(?:es)?|searchable|typo[- ]toleran\w*|fuzzy (?:search|match\w*)|faceted|"
+    r"autocomplete|elasticsearch|opensearch|kibana)\b",
     "vector": r"\b(rag|retrieval|semantic search|embeddings?|vectors?|knowledge base|"
     r"(?:our|company|internal|policy) (?:docs|documents|documentation|wiki))\b",
     "jobs": r"\b(background|asynchronous|async|queues?|jobs?|thumbnails?|transcod\w*|"
@@ -472,6 +476,11 @@ PHRASES: dict[str, list[tuple[str, str | None]]] = {
         (r"workflows?|orchestrat\w+", None),
         (r"multi[- ]step", "multi-step processes"),
         (r"(approval|state machine|saga)s?", r"\1s"),
+    ],
+    "search": [
+        (r"\w+ (?:can )?search(?:es)?|searchable|keyword search|search \w+", "keyword search"),
+        (r"typo.*|fuzzy.*", "typo-tolerant search"),
+        (r"elasticsearch|opensearch|kibana", None),
     ],
     "stream": [
         (r"kafka|kinesis", None),
@@ -831,6 +840,17 @@ def _add_data_stores(d: _Draft) -> None:
             sizing={"storage_gb": max(50, req.data_gb or 100)},
         )
         stores.append("files")
+    if "search" in need:
+        add(
+            id="search",
+            capability="search",
+            label="Search index",
+            rationale=f"Indexes the data for {say('search', 'full-text search')}, ranked and "
+            "filtered in ways a database query can't.",
+            evidence=need["search"][:1],
+            sizing={"storage_gb": max(1, (req.data_gb or 20) // 4)},
+        )
+        link("app", "search", "index + query")
     for store in stores:
         link("app", store)
 

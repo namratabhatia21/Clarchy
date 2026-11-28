@@ -170,6 +170,11 @@ cache:
   category: database
   stage: store
   description: In-memory cache (Redis-compatible).
+search:
+  tier: data
+  category: analytics
+  stage: store
+  description: Full-text search over records, documents or logs, with ranking, typo tolerance, filters and dashboards.
 vector-search:
   tier: data
   category: ai

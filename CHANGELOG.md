@@ -5,6 +5,15 @@ Notable changes to Clarchy, newest first. The format follows
 [Semantic Versioning](https://semver.org/). Each release on GitHub takes its notes from
 the version's section here.
 
+## [Unreleased]
+
+### Added
+
+- Full-text search as a capability of its own: a brief that asks for keyword or
+  typo-tolerant search, or searchable records or logs, gets a search index (Amazon
+  OpenSearch Service, Azure AI Search, Vertex AI Search, or OpenSearch), priced on each
+  cloud.
+
 ## [0.1.0] - 2026-11-26
 
 The first public release.

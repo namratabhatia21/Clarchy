@@ -43,7 +43,16 @@ def test_the_report_keeps_equivalents_inside_their_cell():
     result = score(_case("Amazon Aurora | Amazon RDS"), ["AWS Lambda"])
     row = evaluation.report([result], "test").splitlines()[-1]
     assert "Amazon Aurora or Amazon RDS" in row
-    assert row.count("|") == 6, "five cells, so six bars"
+    assert row.count("|") == 7, "six cells, so seven bars"
+
+
+def test_parts_added_on_purpose_do_not_count_against_precision():
+    services = ["Amazon CloudFront", "Amazon S3", "AWS WAF", "AWS KMS", "Amazon SQS"]
+    on_purpose = frozenset({"AWS WAF", "AWS KMS"})
+    result = score(_case("Amazon CloudFront", "Amazon S3", "AWS WAF"), services, on_purpose)
+    assert result.found == ["Amazon CloudFront", "Amazon S3", "AWS WAF"], "shown, so it counts"
+    assert result.on_purpose == ["AWS KMS"] and result.extra == ["Amazon SQS"]
+    assert result.precision == pytest.approx(3 / 4), "KMS is left out, SQS is not"
 
 
 def test_a_case_file_needs_a_source_brief_and_services(tmp_path):

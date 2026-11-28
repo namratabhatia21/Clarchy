@@ -1,0 +1,21 @@
+title: Centralized Logging with OpenSearch
+source: https://docs.aws.amazon.com/solutions/latest/centralized-logging-with-opensearch/architecture-overview.html
+brief: >
+  A platform team collects logs from about 200 servers and many managed cloud
+  services into one place where engineers can search them and build dashboards.
+  Engineers sign in to a web console to set up log sources and ingestion pipelines;
+  setting up a pipeline runs a multi-step provisioning workflow. The console must
+  also install and configure log agents on the servers remotely, without anyone
+  logging in to them, and react when new servers appear. About 500 GB of logs arrive
+  a day and are kept searchable for 30 days.
+expected_services:
+  - Amazon CloudFront
+  - Amazon S3
+  - Amazon Cognito
+  - AWS AppSync
+  - Amazon DynamoDB
+  - AWS Lambda
+  - AWS Step Functions
+  - Amazon OpenSearch Service
+  - AWS Systems Manager
+  - Amazon EventBridge

@@ -1,0 +1,21 @@
+title: Guidance for Deploying a Prebid Server on AWS
+source: https://docs.aws.amazon.com/solutions/latest/prebid-server-deployment-on-aws/architecture-overview.html
+brief: >
+  An online publisher runs its own real-time ad auction server. Browsers on its sites
+  send up to 20,000 bid requests a second at peak, each of which must be answered in
+  under 100 milliseconds, and the server must scale with traffic and shrink at night.
+  Malicious and bot traffic must be filtered before it reaches the servers. The
+  auction server is an existing open-source program packaged as a container. Every
+  server writes metrics logs to a shared file system; these are copied out
+  regularly, transformed into a queryable format and kept for revenue analysis.
+expected_services:
+  - Amazon CloudFront
+  - AWS WAF
+  - Application Load Balancer
+  - Amazon ECS on AWS Fargate
+  - Amazon CloudWatch
+  - Amazon EFS
+  - AWS DataSync
+  - AWS Lambda
+  - Amazon S3
+  - AWS Glue

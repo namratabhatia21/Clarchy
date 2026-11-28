@@ -1,0 +1,20 @@
+title: Guidance for Building a Containerized and Scalable Web Application on AWS
+source: https://docs.aws.amazon.com/solutions/building-a-containerized-and-scalable-web-application-on-aws/
+brief: >
+  A three-tier web application for a growing marketplace with about 100,000 monthly
+  users on its own domain name. The front end is a static single-page app delivered
+  quickly worldwide; users sign in, and the back end is a set of services packaged
+  as containers that should scale with load across data centres without the team
+  managing servers. Listings and orders are simple key-based records that must be
+  read and written in milliseconds at any scale. The team wants metrics, logs and
+  alarms for every tier.
+expected_services:
+  - Amazon Route 53
+  - Amazon Cognito
+  - Amazon CloudFront
+  - Amazon S3
+  - Amazon API Gateway
+  - Application Load Balancer
+  - Amazon ECS on AWS Fargate
+  - Amazon DynamoDB
+  - Amazon CloudWatch

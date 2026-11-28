@@ -329,3 +329,19 @@ def test_live_lookup_searches_one_service(monkeypatch):
 def test_every_usage_rule_is_for_a_known_capability():
     """A typo in pricing.USAGE would silently bill that capability by the hour only."""
     assert set(pricing.USAGE) <= set(catalog.capabilities())
+
+
+def test_a_cost_line_carries_how_its_service_bills():
+    """Google bills search per query, so its cost line says so where the number is."""
+    from clarchy.mapping import map_to_provider
+    from clarchy.planner.rules import plan_with_rules
+
+    spec = plan_with_rules(
+        "A recipe app for 200,000 users. Users search recipes by keyword with typo tolerance."
+    )
+    lines = {
+        line["capability"]: line for line in pricing.estimate(map_to_provider(spec, "gcp"))["lines"]
+    }
+    assert "search" in lines, "the brief asks for search"
+    assert "billed per query" in lines["search"]["note"]
+    assert all("note" in line for line in lines.values())

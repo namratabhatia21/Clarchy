@@ -29,6 +29,22 @@ expected_services:                         # the services the reference diagram 
   how much, what data, which rules apply. Don't copy the reference's text, and don't name
   the AWS services in the brief: the point is to see whether Clarchy chooses them.
 - **List what the diagram shows**, one service per line, named as AWS names it. Leave out
-  services the diagram only mentions in passing.
+  services the diagram only mentions in passing, and also:
+  - the build-and-deploy toolchain (CloudFormation, CDK, CodePipeline, ECR...), which the
+    score leaves out of the design too;
+  - IAM and network plumbing (VPC, PrivateLink, NAT gateways);
+  - features of a listed service (Glue Data Catalog, DynamoDB Streams);
+  - parts the reference marks optional, and the channels users arrive through (Alexa,
+    Amazon Connect).
+- **One line per service the design must have.** A service on its own launch type is one
+  line ("Amazon ECS on AWS Fargate"). Where the reference offers a choice ("Kinesis Data
+  Streams or Amazon MSK"), list the options as equivalents and say why in a comment.
+- **Check the source is live** before adding a case; drop a case whose page is gone.
 - **Don't tune the brief to the score.** If Clarchy misses a service, that is the finding:
   fix the planner, not the case.
+
+## Baseline
+
+`baseline.txt` holds the rule-based planner's recall over all cases. A test fails if a
+change lowers it; a change that raises it raises the baseline in the same pull request.
+`REPORT.md` is the latest `make eval` report.

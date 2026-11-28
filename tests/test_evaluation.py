@@ -39,6 +39,13 @@ def test_recall_precision_and_equivalents():
     assert either.recall == 1.0
 
 
+def test_the_report_keeps_equivalents_inside_their_cell():
+    result = score(_case("Amazon Aurora | Amazon RDS"), ["AWS Lambda"])
+    row = evaluation.report([result], "test").splitlines()[-1]
+    assert "Amazon Aurora or Amazon RDS" in row
+    assert row.count("|") == 6, "five cells, so six bars"
+
+
 def test_a_case_file_needs_a_source_brief_and_services(tmp_path):
     (tmp_path / "x.yaml").write_text("title: X\nbrief: A brief.\nexpected_services: [Amazon S3]\n")
     with pytest.raises(ValueError, match="source"):

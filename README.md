@@ -273,8 +273,10 @@ reference, with a link to it and the services its diagram shows. Clarchy plans t
 brief, maps the design to AWS, and reports:
 
 - **recall**: how many of the reference's services the design has (the main score);
-- **precision**: how many of the design's services the reference shows (the
-  build-and-deploy toolchain is left out, as reference diagrams rarely draw it).
+- **precision**: how many of the design's services the reference shows. The
+  build-and-deploy toolchain is left out, as reference diagrams rarely draw it, and so
+  are the parts Clarchy adds to every design on purpose (the security baseline, backups
+  and DNS) when the reference doesn't show them; the report lists those separately.
 
 The report lists, for each case, the services the design missed and the ones the
 reference doesn't show. `--rules` uses the rule-based planner; without it, the model

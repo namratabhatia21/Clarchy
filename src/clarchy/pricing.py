@@ -465,6 +465,15 @@ def _vector_search(comp, s, req_m, ctx: Context) -> Usage:
     return {"vector_hours": Q(HOURS, "always on")}
 
 
+def _search(comp, s, req_m, ctx: Context) -> Usage:
+    indexed = float(s.get("storage_gb") or max(1.0, ctx.data_gb / 4))
+    return {
+        "search_hours": Q(HOURS, "always on"),
+        "search_queries_k": Q(req_m * 0.02 / 1000, "about 1 request in 50 is a search"),
+        "search_index_gb": Q(indexed, "the searchable share of the data"),
+    }
+
+
 def _data_warehouse(comp, s, req_m, ctx: Context) -> Usage:
     stored = _storage(comp, ctx, max(100, ctx.data_gb))
     return {
@@ -542,6 +551,7 @@ USAGE = {
     "relational-db": _relational_db,
     "key-value-db": _key_value_db,
     "cache": _cache,
+    "search": _search,
     "vector-search": _vector_search,
     "data-warehouse": _data_warehouse,
     "identity": _identity,

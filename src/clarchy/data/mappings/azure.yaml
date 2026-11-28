@@ -178,6 +178,13 @@ services:
     fidelity: exact
     alternatives: [Azure Cache for Redis]
     docs: https://learn.microsoft.com/azure/redis/
+  search:
+    service: Azure AI Search
+    short: AIS
+    icon: 10044-icon-service-Cognitive-Search
+    fidelity: exact
+    alternatives: [Elastic Cloud on Azure]
+    docs: https://learn.microsoft.com/azure/search/
   vector-search:
     service: Azure AI Search
     short: AIS

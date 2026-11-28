@@ -1,0 +1,24 @@
+title: Guidance for Clickstream Analytics on AWS
+source: https://docs.aws.amazon.com/solutions/latest/clickstream-analytics-on-aws/architecture-overview.html
+brief: >
+  A retailer wants to own the analytics of its website and mobile apps instead of
+  sending events to a third party. The apps send about 50 million click and screen
+  events a day to an ingestion endpoint that must absorb peaks of 5,000 events per
+  second without losing data. Events are buffered, then processed in hourly batches
+  with Spark into sessions and user journeys, and modelled into tables analysts
+  query with SQL. Analysts sign in to a web console to configure data pipelines,
+  which run on schedules and react to pipeline events.
+expected_services:
+  - Amazon CloudFront
+  - Amazon S3
+  - Amazon Cognito
+  - Amazon API Gateway
+  - AWS Lambda
+  - Amazon DynamoDB
+  - AWS Step Functions
+  - Amazon EventBridge
+  - Elastic Load Balancing | Application Load Balancer
+  - Amazon ECS
+  - Amazon Kinesis Data Streams | Amazon MSK  # the guide buffers in either
+  - Amazon EMR Serverless
+  - Amazon Redshift | Amazon Athena  # the guide models data in either

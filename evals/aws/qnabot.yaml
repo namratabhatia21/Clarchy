@@ -1,0 +1,22 @@
+title: QnABot on AWS
+source: https://docs.aws.amazon.com/solutions/latest/qnabot-on-aws/architecture-overview.html
+brief: >
+  A customer-service chatbot for a utility company with about 100,000 conversations a
+  month. Customers type or speak questions on the website, and the bot replies from a
+  bank of approved questions and answers, finding the closest match even when the
+  wording differs. Content editors sign in to a web console to add and edit answers.
+  The bot detects the sentiment and language of each message, keeps short-term
+  context during a conversation, and every interaction is logged and streamed into
+  a store where the team builds dashboards on what customers ask and which answers
+  miss.
+expected_services:
+  - Amazon Cognito
+  - Amazon API Gateway
+  - Amazon S3
+  - Amazon Lex
+  - AWS Lambda
+  - Amazon OpenSearch Service
+  - Amazon DynamoDB
+  - Amazon Comprehend
+  - Amazon Kinesis Data Firehose | Amazon Data Firehose
+  - Amazon CloudWatch

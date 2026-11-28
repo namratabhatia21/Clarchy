@@ -38,6 +38,15 @@ RATE = re.compile(
     FLAGS,
 )
 RPS = re.compile(NUM + r"\s*(rps|qps|tps)\b", FLAGS)
+# Events arriving continuously, as opposed to requests waiting for an answer. From
+# STREAM_RATE events a second on, they belong in a stream even if the brief never says so.
+EVENT_RATE = re.compile(
+    NUM + r"\s*(?:[a-z-]+\s+){0,2}?(?:events|messages|posts|readings|clicks|records|"
+    r"data points|log (?:lines|entries)|metrics)\s*(?:per|/|a|an|each)\s*"
+    r"(second|sec|s|minute|min|hour|day)\b",
+    FLAGS,
+)
+STREAM_RATE = 1_000
 SIZE = re.compile(NUM + r"\s*(pb|tb|gb|petabytes?|terabytes?|gigabytes?)\b", FLAGS)
 GROWTH = re.compile(
     NUM + r"\s*(pb|tb|gb|petabytes?|terabytes?|gigabytes?)\s*(?:of new data\s*)?"
@@ -385,11 +394,26 @@ def analyse(text: str) -> RulesPlan:
         if quotes:
             plan.needs[need] = quotes
             plan.words[need] = words
+    if "stream" not in plan.needs:
+        _stream_from_event_rate(reading, plan)
     if "agents" in plan.needs and "llm" not in plan.needs:
         plan.needs["llm"] = plan.needs["agents"][:1]
         plan.words["llm"] = []
     _assemble(plan)
     return plan
+
+
+def _stream_from_event_rate(r: Reading, plan: RulesPlan) -> None:
+    """A brief that gives a high event rate ("3,000 posts a second") needs a stream."""
+    for m in EVENT_RATE.finditer(r.text):
+        per = {"second": 1, "sec": 1, "s": 1, "minute": 60, "min": 60, "hour": 3600}
+        divisor = per.get(m.group(3).lower())
+        value = _number(m.group(1), m.group(2))
+        rate = value / divisor if divisor else value / 86400 * 3  # peaks at 3x a daily mean
+        if rate >= STREAM_RATE:
+            plan.needs["stream"] = [r.quote(m)]
+            plan.words["stream"] = []
+            return
 
 
 # --- assembling the design ------------------------------------------------------------

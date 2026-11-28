@@ -126,3 +126,17 @@ def test_region_and_compliance_from_text():
     assert spec.requirements.region == "india-mumbai"
     assert spec.requirements.compliance == ["HIPAA", "GDPR"]
     assert spec.requirements.monthly_budget_usd == 2000
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "Each conversation's history is kept for follow-up questions.",
+        "We keep the history of each chat.",
+        "Orders are simple key-based records.",
+        "Profiles are looked up by ID.",
+    ],
+)
+def test_key_value_data_is_recognised_in_other_words(phrase):
+    spec = plan_with_rules("An internal tool for 80,000 staff, packaged as containers. " + phrase)
+    assert "key-value-db" in {c.capability for c in spec.components}

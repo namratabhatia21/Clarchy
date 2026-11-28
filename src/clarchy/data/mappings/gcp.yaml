@@ -180,6 +180,17 @@ services:
     icon: databases-512-color
     fidelity: exact
     docs: https://cloud.google.com/memorystore/docs
+  search:
+    service: Vertex AI Search
+    short: VAS
+    icon: vertexai-512-color
+    fidelity: close
+    alternatives: [Elastic Cloud on Google Cloud, OpenSearch on GKE]
+    note: >-
+      A managed search engine for sites, documents and structured records. It bills per
+      query, so a busy app may be cheaper on Elastic Cloud; logs are searched in Cloud
+      Logging instead.
+    docs: https://cloud.google.com/generative-ai-app-builder/docs/introduction
   vector-search:
     service: Vertex AI Vector Search
     short: VS

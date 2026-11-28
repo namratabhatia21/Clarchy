@@ -54,7 +54,7 @@ def test_icons_for_aws_come_bundled(capsys, monkeypatch):
     assert main(["icons", "--provider", "aws"]) == 0
     out, err = capsys.readouterr()
     assert "Arch_AWS-Lambda_64.svg" in out and "NOT FOUND" not in out
-    assert "38/38 icons found" in err
+    assert "39/39 icons found" in err
     assert main(["icons", "--provider", "azure"]) == 0
     assert "10029-icon-service-Function-Apps.svg" in capsys.readouterr().out
 

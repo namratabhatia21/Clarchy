@@ -158,3 +158,26 @@ def test_a_high_event_rate_means_a_stream(brief, streamed):
     if streamed:
         stream = next(c for c in spec.components if c.capability == "stream")
         assert stream.evidence and stream.evidence[0] in "A data service. " + brief
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "Users search recipes by keyword with typo tolerance.",
+        "Engineers can search the logs and build dashboards.",
+        "Every order must be searchable.",
+    ],
+)
+def test_full_text_search_gets_a_search_index(sentence):
+    text = "A web app for 20,000 users. " + sentence
+    spec = plan_with_rules(text)
+    search = next(c for c in spec.components if c.capability == "search")
+    assert search.evidence == [sentence.rstrip(".") + "."] or search.evidence[0] in text
+    for provider in catalog.providers():
+        map_to_provider(spec, provider)
+
+
+def test_semantic_search_alone_is_not_full_text_search():
+    spec = plan_with_rules("A chatbot that answers from our policy documents with semantic search.")
+    caps = {c.capability for c in spec.components}
+    assert "vector-search" in caps and "search" not in caps

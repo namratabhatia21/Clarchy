@@ -91,7 +91,7 @@ FIDELITY_HELP = {
 EXAMPLE_TAGS = [
     ("Kubernetes", ["kubernetes", "event-autoscaling"]),
     ("AI", ["llm-inference", "vector-search", "agent-orchestration", "llm-gateway"]),
-    ("Data", ["stream", "batch-etl", "data-warehouse"]),
+    ("Data", ["stream", "batch-etl", "data-warehouse", "search"]),
     ("Event-driven", ["message-queue", "event-bus", "workflow"]),
     ("Serverless", ["serverless-function"]),
     ("Containers", ["container-service"]),

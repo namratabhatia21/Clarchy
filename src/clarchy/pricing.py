@@ -677,7 +677,7 @@ def estimate(arch: ProviderArchitecture) -> dict[str, Any]:
             continue
         items = _items(comp, model, book, ctx)
         commitment = model.get("commitment") if any(i.commit for i in items) else None
-        lines.append((comp, m.choice.service, model, items, commitment))
+        lines.append((comp, m.choice, model, items, commitment))
 
     def total(month: int, years: int | None = None) -> float:
         return sum(i.cost(month, years) for _, _, _, items, _ in lines for i in items)
@@ -707,12 +707,12 @@ def estimate(arch: ProviderArchitecture) -> dict[str, Any]:
 
     used = {c for *_, c in lines if c}
     payload_lines = []
-    for comp, service, model, items, commitment in lines:
+    for comp, choice, model, items, commitment in lines:
         payload_lines.append(
             {
                 "component": comp.id,
                 "capability": comp.capability,
-                "service": service,
+                "service": choice.service,
                 "label": comp.display_label,
                 "stage": comp.stage,
                 "monthly": round(sum(i.cost(0) for i in items), 2),
@@ -720,6 +720,8 @@ def estimate(arch: ProviderArchitecture) -> dict[str, Any]:
                 "pricing_url": model.get("pricing_url"),
                 "approximate": any(i.approximate for i in items),
                 "elsewhere": any(i.elsewhere for i in items),
+                # How the service bills, when that changes the picture (data/mappings).
+                "note": choice.note.strip() if choice.note else None,
                 "items": [
                     {
                         "name": i.name,

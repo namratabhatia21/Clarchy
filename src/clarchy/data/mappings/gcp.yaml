@@ -187,8 +187,10 @@ services:
     fidelity: close
     alternatives: [Elastic Cloud on Google Cloud, OpenSearch on GKE]
     note: >-
-      A managed search engine for sites, documents and structured records. It bills per
-      query, so a busy app may be cheaper on Elastic Cloud; logs are searched in Cloud
+      A managed search engine for sites, documents and structured records, billed per
+      query. For a busy app the queries make this one of the largest lines in the bill;
+      self-managed search (OpenSearch on GKE) or Elastic Cloud bills for capacity
+      instead and usually costs less at high query volumes. Logs are searched in Cloud
       Logging instead.
     docs: https://cloud.google.com/generative-ai-app-builder/docs/introduction
   vector-search:

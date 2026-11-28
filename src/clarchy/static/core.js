@@ -40,6 +40,7 @@ const CA = (() => {
 
   // What this page can do. A static build plans in the browser when it carries the engine.
   const HF_DEFAULT_MODEL = "Qwen/Qwen2.5-72B-Instruct";
+  const MISTRAL_DEFAULT_MODEL = "mistral-large-latest";
   const canPlan = () => MODE !== "static" || Boolean(DATA.engine);
   const canEdit = canPlan;
   const hasRecordedRun = (id) => MODE === "static" && Boolean(DATA.runs && DATA.runs[id]);
@@ -170,12 +171,13 @@ const CA = (() => {
     return engine.loading;
   }
 
-  async function planInBrowser({ text, file, mode, region, hf, answers }, onEvent) {
+  async function planInBrowser({ text, file, mode, region, hf, mistral, answers }, onEvent) {
     const progress = (t) => onEvent({ type: "progress", text: t });
     try {
       const eng = await startEngine(progress);
       const request = {
-        text, mode: mode === "hf" ? "hf" : "rules", region: region || null, hf: hf || null, answers: answers || [],
+        text, mode: ["hf", "mistral"].includes(mode) ? mode : "rules", region: region || null,
+        hf: hf || null, mistral: mistral || null, answers: answers || [],
       };
       if (file) {
         const path = `/tmp/upload-${Date.now()}`;
@@ -237,7 +239,7 @@ const CA = (() => {
       }
     },
     // Runs a plan; onEvent receives every pipeline event. Resolves when the stream ends.
-    async plan({ text, file, mode, region, sampleId, hf, answers }, onEvent) {
+    async plan({ text, file, mode, region, sampleId, hf, mistral, answers }, onEvent) {
       if (MODE === "static") {
         const run = sampleId && DATA.runs[sampleId];
         if (run) {
@@ -251,7 +253,7 @@ const CA = (() => {
           onEvent({ type: "error", message: "This build can only replay the samples. Run Clarchy yourself to plan your own app." });
           return;
         }
-        await planInBrowser({ text, file, mode, region, hf, answers }, onEvent);
+        await planInBrowser({ text, file, mode, region, hf, mistral, answers }, onEvent);
         return;
       }
       const form = new FormData();
@@ -366,7 +368,7 @@ const CA = (() => {
   };
 
   return {
-    DATA, MODE, ROUTING, CLIPBOARD_ONLY, HF_DEFAULT_MODEL, canPlan, canEdit, hasRecordedRun,
+    DATA, MODE, ROUTING, CLIPBOARD_ONLY, HF_DEFAULT_MODEL, MISTRAL_DEFAULT_MODEL, canPlan, canEdit, hasRecordedRun,
     $, el, fill, store, recall, href, replaceUrl, asset, number, plural, sleep,
     api, deliver, fidelityBadge, fidelityTag, FIDELITY_HELP, FIDELITY_LABEL, cropDiagram, croppedSvgText, money, countUp,
     PROVIDER_COLOURS, STAGE_COLOURS,

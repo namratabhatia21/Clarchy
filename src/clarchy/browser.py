@@ -7,8 +7,8 @@ uploaded document with the same code as `clarchy serve`, without a server:
     plan(request_json, emit)      run the pipeline; emit(json) receives every event
     design(spec_yaml, provider)   one design on one provider, as the /api/design body
 
-An open-source model on Hugging Face can do the AI steps with the visitor's own token;
-requests then go straight from the browser to Hugging Face.
+An open-source model on Hugging Face, or a Mistral model, can do the AI steps with the
+visitor's own token; requests then go straight from the browser to that provider.
 """
 
 from __future__ import annotations
@@ -25,13 +25,21 @@ from clarchy.planner.answers import AnswerError, parse_answers
 from clarchy.planner.openai_compat import (
     HUGGING_FACE_MODEL,
     HUGGING_FACE_URL,
+    MISTRAL_MODEL,
+    MISTRAL_URL,
     OpenAICompatLLM,
 )
 
+# The model providers a visitor can choose in the browser: mode -> (endpoint, model, name).
+PROVIDERS = {
+    "hf": (HUGGING_FACE_URL, HUGGING_FACE_MODEL, "Hugging Face"),
+    "mistral": (MISTRAL_URL, MISTRAL_MODEL, "Mistral"),
+}
+
 
 async def plan(request_json: str, emit: Any) -> None:
-    """request: {text | file_path + file_name, mode: "rules" | "hf", region,
-    hf: {token, model, base_url}, answers: [{question, answer}]}"""
+    """request: {text | file_path + file_name, mode: "rules" | "hf" | "mistral", region,
+    hf: {token, model, base_url}, mistral: {token, model}, answers: [{question, answer}]}"""
     request = json.loads(request_json)
 
     def send(event: dict[str, Any]) -> None:
@@ -49,12 +57,16 @@ async def plan(request_json: str, emit: Any) -> None:
         return
 
     llm = None
-    if request.get("mode") == "hf":
-        hf = request.get("hf") or {}
-        model = (hf.get("model") or HUGGING_FACE_MODEL).strip()
-        base_url = (hf.get("base_url") or HUGGING_FACE_URL).strip()
-        where = "Hugging Face" if base_url == HUGGING_FACE_URL else urlsplit(base_url).netloc
-        llm = OpenAICompatLLM(model, base_url, hf.get("token") or None, f"{model} ({where})")
+    mode = request.get("mode")
+    if mode in PROVIDERS:
+        url, default_model, name = PROVIDERS[mode]
+        settings = request.get(mode) or {}
+        model = (settings.get("model") or default_model).strip()
+        # Only Hugging Face takes another endpoint (Ollama, vLLM, ...); Mistral's is fixed.
+        base_url = (settings.get("base_url") if mode == "hf" else None) or url
+        base_url = base_url.strip()
+        where = name if base_url == url else urlsplit(base_url).netloc
+        llm = OpenAICompatLLM(model, base_url, settings.get("token") or None, f"{model} ({where})")
     options = PlanOptions(
         mode="ai" if llm else "rules",
         region=request.get("region") or None,

@@ -142,6 +142,11 @@
             </details>
             <p class="hint">Your brief and this token go straight from this browser to the model provider, whose terms apply; Clarchy receives neither. The token is forgotten when you close the tab. <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener noreferrer">Create a free Hugging Face token ↗</a> with permission to make calls to Inference Providers.</p>
           </div>
+          <div class="hf-settings" id="mistral-settings" hidden>
+            <label class="field"><span>Mistral API key</span><input type="password" id="mistral-token" autocomplete="off" spellcheck="false"></label>
+            <label class="field"><span>Model</span><input type="text" id="mistral-model" autocomplete="off" spellcheck="false"></label>
+            <p class="hint">Your brief and this key go from this browser to Mistral only, and the key is forgotten when you close the tab. <a href="https://console.mistral.ai/api-keys" target="_blank" rel="noopener noreferrer">Create a key ↗</a></p>
+          </div>
           <p class="composer-error" id="composer-error" role="alert" hidden></p>
           <div class="drop-hint" aria-hidden="true">Drop your document here</div>
         </form>
@@ -548,6 +553,7 @@
             <ol class="howto-list">
               <li>In <b>Planner</b>, choose <i>Open-source model (Hugging Face)</i>.</li>
               <li>Paste a Hugging Face token that may make calls to Inference Providers (<a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener noreferrer">create one free ↗</a>), and keep or change the model.</li>
+              <li>Or choose <i>Mistral (La Plateforme)</i> and paste a Mistral API key.</li>
               <li>For a model on your own machine, open <b>Use another endpoint</b>: run Ollama with <code>OLLAMA_ORIGINS=*</code>, enter <code>http://localhost:11434/v1</code> and a model such as <code>qwen2.5:7b</code>, and leave the token empty.</li>
               <li>To use Claude, or the agent with other MCP servers, run Clarchy on your own machine with <code>clarchy serve</code>; the <a href="https://github.com/namratabhatia21/Clarchy#run-it-yourself" target="_blank" rel="noopener noreferrer">README on GitHub</a> shows how.</li>
             </ol>
@@ -608,7 +614,7 @@
         </section>
         <section>
           <h2>What runs live on this site</h2>
-          <p>The samples under the brief replay a run of the rule-based planner, recorded when the site was built, so they appear at once. A brief you type or upload, or a sample with a model chosen, is planned live in your browser: by the rule-based planner, or by an open-source model on Hugging Face or any OpenAI-compatible endpoint (such as Ollama on your machine), with your own access token. To plan with Claude, or to connect the agent to other MCP servers, run Clarchy on your own machine; the code and instructions are on <a href="https://github.com/namratabhatia21/Clarchy#run-it-yourself" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+          <p>The samples under the brief replay a run of the rule-based planner, recorded when the site was built, so they appear at once. A brief you type or upload, or a sample with a model chosen, is planned live in your browser: by the rule-based planner, or by an open-source model on Hugging Face, a Mistral model, or any OpenAI-compatible endpoint (such as Ollama on your machine), with your own access token. To plan with Claude, or to connect the agent to other MCP servers, run Clarchy on your own machine; the code and instructions are on <a href="https://github.com/namratabhatia21/Clarchy#run-it-yourself" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
         </section>
         <section>
           <h2>Where the numbers come from</h2>
@@ -675,7 +681,7 @@
         </section>
         <section>
           <h2>If you use an AI model</h2>
-          <p>If you choose an open-source model through Hugging Face, or another endpoint you enter, your browser sends your brief to that provider together with the access token you paste. Clarchy receives neither. The provider's terms and privacy policy apply to the request, and it may process it outside your country. Only send a model a brief you are allowed to share with that provider, and leave out personal or confidential details it doesn't need.</p>
+          <p>If you choose an open-source model through Hugging Face, a Mistral model, or another endpoint you enter, your browser sends your brief to that provider together with the access token you paste. Clarchy receives neither. The provider's terms and privacy policy apply to the request, and it may process it outside your country. Only send a model a brief you are allowed to share with that provider, and leave out personal or confidential details it doesn't need.</p>
         </section>
         <section id="cookies">
           <h2>Cookies and browser storage</h2>
@@ -685,8 +691,8 @@
               <thead><tr><th scope="col">What</th><th scope="col">Stored in</th><th scope="col">Why</th><th scope="col">Kept until</th></tr></thead>
               <tbody>
                 <tr><th scope="row">The brief you are writing</th><td>Session storage (<code>clarchy.plan-draft</code>)</td><td>So a reload or a visit to another page doesn't lose it</td><td>You close the tab</td></tr>
-                <tr><th scope="row">The access token you paste</th><td>Session storage (<code>clarchy.hf</code>)</td><td>To send it to the model provider you chose</td><td>You close the tab</td></tr>
-                <tr><th scope="row">Your planner, model and endpoint choices</th><td>Local storage (<code>clarchy.hf</code>)</td><td>So the planner you picked stays picked</td><td>You clear the site's data</td></tr>
+                <tr><th scope="row">The access token you paste</th><td>Session storage (<code>clarchy.hf</code>, <code>clarchy.mistral</code>)</td><td>To send it to the model provider you chose</td><td>You close the tab</td></tr>
+                <tr><th scope="row">Your planner, model and endpoint choices</th><td>Local storage (<code>clarchy.hf</code>, <code>clarchy.mistral</code>)</td><td>So the planner you picked stays picked</td><td>You clear the site's data</td></tr>
               </tbody>
             </table>
           </div>

@@ -180,7 +180,8 @@ def report(results: list[Result], how: str) -> str:
     ]
     for r in results:
         title = f"[{r.case.title}]({r.case.source})"
-        missing = ", ".join(r.missing) or "-"
+        # Equivalents are written "A | B"; a bare "|" would split the table's cells.
+        missing = ", ".join(m.replace("|", "or") for m in r.missing) or "-"
         extra = ", ".join(r.extra) or "-"
         lines.append(f"| {title} | {r.recall:.0%} | {r.precision:.0%} | {missing} | {extra} |")
     return "\n".join(lines) + "\n"

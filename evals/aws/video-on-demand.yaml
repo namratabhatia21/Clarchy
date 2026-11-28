@@ -1,0 +1,22 @@
+title: Video on Demand on AWS
+source: https://docs.aws.amazon.com/solutions/latest/video-on-demand-on-aws/architecture-overview.html
+brief: >
+  A training company publishes about 200 new videos a month. Producers upload a
+  master file, and the platform automatically converts it into adaptive-bitrate
+  formats for phones, tablets and TVs, then publishes it so learners worldwide can
+  stream it. Each video moves through ingest, conversion and publishing stages, and
+  the platform must record each video's status and settings along the way. The team
+  is told by notification when a video is published or a step fails, and other
+  systems pick up the results to update the course catalogue. Originals are kept for
+  years but rarely touched, so they should move to the cheapest long-term storage.
+expected_services:
+  - Amazon S3
+  - Amazon S3 Glacier
+  - AWS Step Functions
+  - AWS Lambda
+  - Amazon DynamoDB
+  - AWS Elemental MediaConvert
+  - Amazon CloudWatch
+  - Amazon SNS
+  - Amazon CloudFront
+  - Amazon SQS

@@ -1,0 +1,15 @@
+title: Dynamic Image Transformation for Amazon CloudFront (Lambda architecture)
+source: https://docs.aws.amazon.com/solutions/latest/dynamic-image-transformation-for-amazon-cloudfront/lambda-architecture.html
+brief: >
+  A public media website with about 2 million image views a month. Editors upload one
+  original of each photo, up to 6 MB, and the site asks for whatever size, crop and
+  format each page and device needs (for example a 400-pixel WebP thumbnail) by
+  putting the transformation in the image's URL. Images are resized on first request
+  and the result is reused for later visitors around the world, so the same
+  transformation isn't computed twice. Anyone can view images without signing in.
+  Costs should follow the number of requests; nothing should run while nobody visits.
+expected_services:
+  - Amazon CloudFront
+  - Amazon API Gateway
+  - AWS Lambda
+  - Amazon S3

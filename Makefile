@@ -1,4 +1,4 @@
-.PHONY: install test lint format examples check prices site
+.PHONY: install test lint format examples eval check prices site
 
 install:
 	pip install -e ".[dev]"
@@ -17,6 +17,10 @@ format:
 # Regenerates examples/, which double as golden files for the tests.
 examples:
 	UPDATE_GOLDEN=1 python -m pytest -q tests/test_render.py
+
+# Compares the rule-based planner's designs with AWS reference architectures (evals/aws).
+eval:
+	clarchy eval evals/aws --rules --report evals/aws/REPORT.md
 
 check: lint test
 

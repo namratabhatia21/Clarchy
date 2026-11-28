@@ -93,7 +93,9 @@ NEEDS = {
     r"reservations?|relational|sql|postgres\w*|mysql|billing|accounting|catalogu?e?s?|"
     r"appointments?|enrol\w*|checkout|deposits?)\b",
     "keyvalue": r"\b(sessions?|shopping carts?|carts?|leaderboards?|key[- ]value|nosql|"
-    r"chat history|conversation history|"
+    r"(?:chat|conversation)(?:'s)? histor(?:y|ies)|"
+    r"histor(?:y|ies) of (?:each|every|the|a) (?:chat|conversation)s?|"
+    r"key[- ]based|looked up by (?:id|key)|"
     r"device state|user preferences|high write)\b",
     "cache": r"\b(cach\w+|low latency|sub[- ]second|fast response|hot data|leaderboards?)\b",
     "llm": r"\b(chat ?bots?|ai assistant|assistants?|llms?|gpt|claude|generative|gen ?ai|"

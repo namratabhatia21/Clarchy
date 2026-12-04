@@ -89,7 +89,7 @@ Single-page app with a serverless API, for spiky or low traffic where paying per
 
 ## Estimated cost
 
-About **$125 a month** on demand (East US list prices as of 2026-11-18; Azure Retail Prices API).
+About **$125 a month** on demand (East US list prices as of 2026-12-04; Azure Retail Prices API).
 
 | Period | On demand | With commitments |
 |---|---:|---:|

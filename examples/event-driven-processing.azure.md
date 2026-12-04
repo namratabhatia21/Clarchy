@@ -96,7 +96,7 @@ Uploads and events trigger asynchronous processing through a queue and a workflo
 
 ## Estimated cost
 
-About **$743 a month** on demand (Central India list prices as of 2026-11-18; Azure Retail Prices API).
+About **$743 a month** on demand (Central India list prices as of 2026-12-04; Azure Retail Prices API).
 
 | Period | On demand | With commitments |
 |---|---:|---:|

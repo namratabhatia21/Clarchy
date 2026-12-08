@@ -485,6 +485,7 @@ class Workspace {
         el("td", {}, item.name, item.basis ? el("small", { text: item.basis }) : null),
         el("td", { class: "num", text: `${CA.number(item.quantity)} × ${money(item.unit_price, { cents: true })} / ${item.unit}` }),
         el("td", { class: "num", text: money(item.monthly, { cents: true }) }))))),
+      line.note && el("p", { class: "hint", text: line.note }),
       line.pricing_url && el("a", { class: "price-link", href: line.pricing_url, target: "_blank", rel: "noopener noreferrer", text: "Pricing page ↗", "aria-label": `${line.service} pricing page (opens in a new tab)` }))));
 
     fill(box,

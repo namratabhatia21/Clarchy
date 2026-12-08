@@ -148,12 +148,7 @@ their options.
 
 ### From an MCP client
 
-Clarchy is an MCP server, so Claude Code, Claude Desktop or any MCP client can design with
-it:
-
-```bash
-claude mcp add clarchy -- clarchy mcp                     # Claude Code
-```
+Clarchy is an MCP server, so Claude Desktop or any MCP client can design with it:
 
 ```json
 { "mcpServers": { "clarchy": { "command": "clarchy", "args": ["mcp"] } } }
@@ -176,7 +171,7 @@ over HTTP instead.
 
 The server also offers each pattern as a resource (`clarchy://patterns/{id}`) and a
 `design_architecture` prompt. [skills/clarchy-architect](skills/clarchy-architect/SKILL.md)
-is an Agent Skill for Claude Code that walks through a complete design.
+is an Agent Skill that walks through a complete design.
 
 ## The spec
 

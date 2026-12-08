@@ -289,7 +289,7 @@ services:
     short: QD
     fidelity: exact
     icon: Amazon-Q
-    alternatives: [GitHub Copilot, Claude Code, Cursor]
+    alternatives: [GitHub Copilot, Cursor]
     note: Pro tier per developer; works in the IDE, the console and code reviews.
     docs: https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/what-is.html
   ai-guardrails:

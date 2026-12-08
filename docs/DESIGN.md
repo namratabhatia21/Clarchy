@@ -182,7 +182,7 @@ workflow is numbered on the links and written out underneath.
 |---|---|
 | Command line | `clarchy plan`, `render`, `explain`, `eval`, `quality` and more (`cli.py`) |
 | Local web app | `clarchy serve` (`web.py`): the same pages as the site, with a server-side planner that can use Claude or other MCP servers |
-| MCP clients | `clarchy mcp` (`mcp_server.py`): Claude Desktop, Claude Code or any MCP client can draft, validate, map, price and draw designs |
+| MCP clients | `clarchy mcp` (`mcp_server.py`): Claude Desktop or any MCP client can draft, validate, map, price and draw designs |
 | clarchy.com | A static site (`clarchy export-site`): one page per address, rendered before it is sent (ADR 0013), and the Python engine in the browser with Pyodide (ADR 0008). Samples replay recorded runs; typed or uploaded briefs are planned live. |
 
 **Hosting.**

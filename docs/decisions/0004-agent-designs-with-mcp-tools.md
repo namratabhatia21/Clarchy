@@ -37,8 +37,7 @@ unexplained choices, and no quotes the document never said.
 
 - The model may compose capabilities beyond the pattern library (0003 limited it to
   patterns), but only from the catalog, and every result is validated.
-- The same tools serve the built-in agent, Claude Desktop, Claude Code and any other MCP
-  client.
+- The same tools serve the built-in agent, Claude Desktop and any other MCP client.
 - Without an API key the product still works; the rule-based planner gives a reasonable
   first draft with evidence and open questions.
 - Output quality with a real model has to be checked on real documents; the tests prove

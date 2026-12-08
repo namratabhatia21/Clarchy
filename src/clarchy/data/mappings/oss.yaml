@@ -286,7 +286,7 @@ services:
     service: Continue with open-weight models
     short: CON
     fidelity: partial
-    alternatives: [Tabby, Claude Code]
+    alternatives: [Tabby]
     note: Runs against your own model server; quality depends on the model you host.
     docs: https://docs.continue.dev/
   ai-guardrails:

@@ -283,6 +283,12 @@ reference doesn't show. `--rules` uses the rule-based planner; without it, the m
 configured for `clarchy plan` designs. `--min-recall 0.7` fails below that score. The
 tests keep the rule-based planner's recall at or above `evals/aws/baseline.txt`.
 
+`clarchy quality evals/briefs` scores designs of ten briefs for requirement coverage,
+faithful evidence quotes, what the checks caught, consistency across clouds, cost
+sanity and how missing facts are handled. [docs/EVALS.md](docs/EVALS.md) explains each
+measure, gives the rule-based planner's results and failure cases, and has the commands
+to compare models.
+
 ## The static site
 
 `clarchy export-site -o site/` builds the site clarchy.com serves: a page per address

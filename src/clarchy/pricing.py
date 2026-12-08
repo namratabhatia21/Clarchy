@@ -27,6 +27,7 @@ import yaml
 
 from clarchy import catalog
 from clarchy.mapping import ProviderArchitecture
+from clarchy.spec import DEFAULT_DATA_GB, DEFAULT_USERS, REQUESTS_PER_USER_MONTH
 
 HOURS = 730
 SECONDS = HOURS * 3600
@@ -134,9 +135,11 @@ def _n(value: float) -> str:
 def _context(arch: ProviderArchitecture) -> Context:
     spec = arch.spec
     req = spec.requirements
-    users = req.users or 10_000
-    # Average load: 30% of the stated peak, or 600 requests per user a month.
-    requests_month = req.peak_rps * 0.3 * SECONDS if req.peak_rps else users * 600
+    users = req.users or DEFAULT_USERS
+    # Average load: 30% of the stated peak, or REQUESTS_PER_USER_MONTH per user.
+    requests_month = (
+        req.peak_rps * 0.3 * SECONDS if req.peak_rps else users * REQUESTS_PER_USER_MONTH
+    )
     stores = [
         c
         for c in spec.components
@@ -149,7 +152,7 @@ def _context(arch: ProviderArchitecture) -> Context:
     return Context(
         users=users,
         requests_month=requests_month,
-        data_gb=float(req.data_gb or 20),
+        data_gb=float(req.data_gb or DEFAULT_DATA_GB),
         growth_gb=float(req.data_growth_gb_per_month or 0),
         availability=float(req.availability_target),
         grower=grower,

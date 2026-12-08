@@ -25,4 +25,4 @@ needs:
   - need: Personal data on invoices is protected
     quote: Personal data on invoices, such as names and bank details, must be protected
     capabilities: [key-management, ai-guardrails]
-missing: [availability]
+missing: [traffic, availability, data]

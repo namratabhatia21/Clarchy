@@ -40,4 +40,4 @@ needs:
   - need: Developers use GitHub Copilot
     quote: use GitHub Copilot
     capabilities: [ai-coding-assistant]
-missing: []
+missing: [data]

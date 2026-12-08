@@ -252,6 +252,8 @@ icons it found.
 | `src/clarchy/data/` | Capabilities, provider mappings, reference patterns, price books, policies, samples, icons |
 | `tests/` | The test suite; the agent is tested against scripted models, with no network |
 | `examples/` | Every reference pattern rendered for every provider; they double as golden files |
+| `docs/DESIGN.md` | How Clarchy is designed and why, with open questions |
+| `docs/EVALS.md` | How designs are evaluated, the results and failure cases |
 | `docs/decisions/` | Architecture decision records |
 | `docs/VISUAL-DESIGN.md` | The site's look and the patterns it never uses |
 

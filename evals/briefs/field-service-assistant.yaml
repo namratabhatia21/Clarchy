@@ -1,0 +1,43 @@
+title: Field service assistant for wind turbines
+sample: field-service-assistant
+needs:
+  - need: Sign-in with Microsoft Entra ID
+    quote: Microsoft Entra ID single sign-on
+    capabilities: [identity]
+  - need: An agent built with LangGraph calls the maintenance API
+    quote: An AI agent built with LangGraph
+    capabilities: [agent-orchestration]
+  - need: Procedures are answered from the manuals (RAG)
+    quote: answered from the maintenance manuals
+    capabilities: [vector-search]
+  - need: Models are routed through LiteLLM
+    quote: Models are routed through LiteLLM to Azure OpenAI
+    capabilities: [llm-gateway]
+  - need: A model answers
+    quote: to Azure OpenAI
+    capabilities: [llm-inference]
+  - need: Agent runs are traced in Langfuse
+    quote: Every agent run is traced in Langfuse
+    capabilities: [llm-observability]
+  - need: Prompt injection and personal data are guarded against
+    quote: the agent must resist prompt injection
+    capabilities: [ai-guardrails]
+  - need: Cloud access through IAM roles with approval
+    quote: IAM roles with approval
+    capabilities: [access-governance]
+  - need: Admin actions and data access are audited
+    quote: All admin actions and data access are audited
+    capabilities: [audit-logging]
+  - need: Customer-managed keys
+    quote: encrypted with customer-managed keys
+    capabilities: [key-management]
+  - need: Chat history is kept
+    quote: Chat history is kept for 1 year
+    capabilities: [key-value-db, relational-db]
+  - need: Developers work in GitHub Codespaces
+    quote: they work in GitHub Codespaces
+    capabilities: [dev-environment]
+  - need: Developers use GitHub Copilot
+    quote: use GitHub Copilot
+    capabilities: [ai-coding-assistant]
+missing: []

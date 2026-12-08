@@ -11,6 +11,7 @@ clarchy mcp      [--transport stdio]                MCP server for AI clients
 clarchy prices   update | lookup <Service> <words>  latest AWS prices (Price List API)
 clarchy export-site -o site/ [--single-file] [--api-base URL]   static site, no server needed
 clarchy eval    evals/aws [--rules] [--report out.md] [--min-recall 0.6]   compare with references
+clarchy quality evals/briefs [--rules] [--report out.md] [--min-coverage 0.8]   score designs
 """
 
 from __future__ import annotations
@@ -243,6 +244,32 @@ def cmd_eval(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_quality(args: argparse.Namespace) -> int:
+    from clarchy import quality
+    from clarchy.planner.llm import LLMError, llm_from_env
+
+    try:
+        cases = quality.load_cases(args.cases)
+        llm = None if args.rules else llm_from_env()
+    except (ValueError, KeyError, LLMError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    if not cases:
+        print(f"error: no cases (*.yaml) in {args.cases}", file=sys.stderr)
+        return 2
+    scores = quality.run(cases, llm)
+    how = f"AI planner ({llm.label})" if llm else "rule-based planner"
+    text = quality.report(scores, how)
+    if args.report:
+        Path(args.report).write_text(text, encoding="utf-8")
+    print(text)
+    coverage = quality.totals(scores).coverage
+    if args.min_coverage is not None and coverage < args.min_coverage:
+        print(f"error: coverage {coverage:.0%} is below {args.min_coverage:.0%}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="clarchy", description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -336,6 +363,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--report", metavar="FILE", help="also write the Markdown report here")
     p.add_argument("--min-recall", type=float, metavar="0.0-1.0", help="fail below this recall")
     p.set_defaults(func=cmd_eval)
+
+    p = sub.add_parser("quality", help="score designs for coverage, evidence, cost and gaps")
+    p.add_argument("cases", help="folder of brief cases, e.g. evals/briefs")
+    p.add_argument("--rules", action="store_true", help="use the rule-based planner, no AI")
+    p.add_argument("--report", metavar="FILE", help="also write the Markdown report here")
+    p.add_argument("--min-coverage", type=float, metavar="0.0-1.0", help="fail below this coverage")
+    p.set_defaults(func=cmd_quality)
 
     p = sub.add_parser("mcp", help="run Clarchy as an MCP server for AI clients")
     p.add_argument("--transport", default="stdio", choices=["stdio", "streamable-http"])

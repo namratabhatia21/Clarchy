@@ -1,0 +1,28 @@
+title: CareSlot clinic booking
+sample: clinic-booking
+needs:
+  - need: Patients have accounts
+    quote: Patients create an account
+    capabilities: [identity]
+  - need: Appointments are stored and changed
+    quote: book or cancel appointments
+    capabilities: [relational-db, key-value-db]
+  - need: The booking backend runs in its Docker containers
+    quote: the booking backend in Docker containers
+    capabilities: [container-service, kubernetes]
+  - need: Every access to patient data is audited
+    quote: every access to patient data is audited
+    capabilities: [audit-logging]
+  - need: Data is encrypted
+    quote: data is encrypted
+    capabilities: [key-management]
+  - need: Records are kept for 6 years
+    quote: appointment and consent records are kept for 6 years
+    capabilities: [archive-storage, backup]
+  - need: Point-in-time restore
+    quote: Backups must allow point-in-time restore
+    capabilities: [backup]
+  - need: Reminders are sent the day before, outside the request
+    quote: reminders go out by SMS and email the day before each appointment
+    capabilities: [message-queue, workflow, serverless-function]
+missing: [data]

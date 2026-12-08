@@ -1,0 +1,23 @@
+title: Sales analytics warehouse
+brief: |
+  Our 40 analysts in Canada want one place to query sales data. Every night we
+  copy the day's changes from three PostgreSQL databases and from Salesforce,
+  clean them and load them into a warehouse they can query with SQL and connect
+  to dashboards. Today there are about 2 TB of history, growing by 50 GB a month.
+  Raw extracts are kept as files for a year. Customer names and emails must be
+  visible only to analysts who are allowed to see them. 99.5% availability is
+  fine, and the budget is about $3,000 a month.
+needs:
+  - need: A warehouse analysts query with SQL
+    quote: load them into a warehouse they can query with SQL
+    capabilities: [data-warehouse]
+  - need: Nightly copy, clean and load
+    quote: Every night we copy the day's changes
+    capabilities: [batch-etl]
+  - need: Raw extracts are kept as files
+    quote: Raw extracts are kept as files for a year
+    capabilities: [object-storage]
+  - need: Only allowed analysts see personal fields
+    quote: visible only to analysts who are allowed to see them
+    capabilities: [access-governance, identity]
+missing: [traffic]

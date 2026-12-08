@@ -1,0 +1,31 @@
+title: Claims triage agent
+sample: claims-agent
+needs:
+  - need: Staff sign in with the company single sign-on
+    quote: sign in with the company single sign-on
+    capabilities: [identity]
+  - need: An agent built with LangGraph runs the triage
+    quote: an agent built with LangGraph
+    capabilities: [agent-orchestration]
+  - need: Policy wording is retrieved for the agent (RAG)
+    quote: retrieved from our policy documents (RAG)
+    capabilities: [vector-search]
+  - need: Models are routed through LiteLLM with token budgets
+    quote: Models are routed through LiteLLM
+    capabilities: [llm-gateway]
+  - need: A model answers
+    quote: between Azure OpenAI and a smaller model
+    capabilities: [llm-inference]
+  - need: Agent runs are traced in Langfuse
+    quote: Every agent run is traced in Langfuse
+    capabilities: [llm-observability]
+  - need: Personal data is masked and hidden instructions are resisted
+    quote: Personal data in prompts must be masked
+    capabilities: [ai-guardrails]
+  - need: Uploaded photos and documents are stored
+    quote: the uploaded photos and documents
+    capabilities: [object-storage]
+  - need: Claim files are kept for 7 years
+    quote: Claim files and agent recommendations must be kept for 7 years
+    capabilities: [archive-storage]
+missing: [data]

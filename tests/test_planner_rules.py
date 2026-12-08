@@ -181,3 +181,85 @@ def test_semantic_search_alone_is_not_full_text_search():
     spec = plan_with_rules("A chatbot that answers from our policy documents with semantic search.")
     caps = {c.capability for c in spec.components}
     assert "vector-search" in caps and "search" not in caps
+
+
+def test_wrapped_lines_still_match_and_quotes_stay_verbatim():
+    text = (
+        "A mobile app where home cooks post recipes with photos and search other\n"
+        "people's recipes by ingredient, then save favourites.\n"
+        "- Short list item\n"
+        "- Another"
+    )
+    spec = plan_with_rules(text)
+    search = next(c for c in spec.components if c.capability == "search")
+    assert search.evidence and search.evidence[0] in text
+    assert "\n" in search.evidence[0], "the quote keeps the document's own line break"
+    from clarchy.planner.rules import unwrap
+
+    assert unwrap(text).count("\n") == 2, "list items keep their lines"
+    assert unwrap("# Title\nBody text.") == "# Title\nBody text."
+
+
+def test_long_sentences_are_quoted_on_whole_words():
+    sentence = (
+        "The system stores patient contact details and appointment history, so it must "
+        "follow HIPAA: every access to patient data is audited, data is encrypted, and "
+        "appointment and consent records are kept for 6 years."
+    )
+    for comp in plan_with_rules(f"A booking app for clinics. {sentence}").components:
+        for quote in comp.evidence:
+            start = sentence.find(quote)
+            if start == -1:
+                continue
+            end = start + len(quote)
+            assert start == 0 or not sentence[start - 1].isalnum(), quote
+            assert end == len(sentence) or not sentence[end].isalnum(), quote
+
+
+def test_a_place_without_a_region_is_named_not_called_missing():
+    plan = analyse("We sell concert tickets in Brazil through a website with 20,000 buyers.")
+    assert plan.requirements.region == "us-east"
+    assert any("no region in or near Brazil" in a for a in plan.assumptions)
+    assert not any("No region was mentioned" in a for a in plan.assumptions)
+    assert any("stay in Brazil" in q for q in plan.open_questions)
+
+
+@pytest.mark.parametrize(("phrase", "users"), [("Our 40 analysts", 40), ("About 200 lawyers", 200)])
+def test_users_named_by_role_are_counted(phrase, users):
+    plan = analyse(f"{phrase} query sales data in a web dashboard.")
+    assert plan.requirements.users == users
+    assert not any("No user numbers" in a for a in plan.assumptions)
+    assert any("No peak traffic was given" in a for a in plan.assumptions)
+
+
+def test_defaults_for_data_and_traffic_are_stated():
+    plan = analyse("A web app where staff book meeting rooms and see their bookings.")
+    assert any("No data volume was given" in a and "20 GB" in a for a in plan.assumptions)
+    plan = analyse("A web app for 2 TB of records that staff search by name.")
+    assert not any("No data volume" in a for a in plan.assumptions)
+
+
+def test_people_arriving_in_a_minute_set_the_peak():
+    plan = analyse("Tickets go on sale and up to 50,000 people arrive in the first minute.")
+    assert plan.requirements.peak_rps == pytest.approx(833.33, abs=0.01)
+
+
+@pytest.mark.parametrize(
+    ("sentence", "need"),
+    [
+        ("Analysts load the data into a warehouse they can query with SQL.", "analytics"),
+        ("Every night we copy the day's changes from our databases.", "etl"),
+        ("Lawyers get answers drawn from the firm's past opinions.", "vector"),
+        ("We call the partner's webhook, retrying for up to 24 hours.", "jobs"),
+        ("Emails must be visible only to analysts who are allowed to see them.", "access"),
+        ("Orders are stored for 5 years.", "archive"),
+        ("The site must stay up during a sale.", "web"),
+    ],
+)
+def test_needs_said_in_other_words(sentence, need):
+    before = analyse("An app for 500 staff.").needs
+    assert need not in before and need in analyse(f"An app for 500 staff. {sentence}").needs
+
+
+def test_a_warehouse_of_goods_is_not_a_data_warehouse():
+    assert "analytics" not in analyse("Pickers in our warehouse scan parcels all day.").needs

@@ -16,7 +16,16 @@ from dataclasses import dataclass, field
 
 from clarchy.delivery import add_delivery
 from clarchy.security import add_security
-from clarchy.spec import ArchitectureSpec, Component, Edge, Provenance, Requirements
+from clarchy.spec import (
+    DEFAULT_DATA_GB,
+    DEFAULT_USERS,
+    REQUESTS_PER_USER_MONTH,
+    ArchitectureSpec,
+    Component,
+    Edge,
+    Provenance,
+    Requirements,
+)
 from clarchy.workflows import generate_workflows
 
 FLAGS = re.IGNORECASE
@@ -29,7 +38,8 @@ MULTIPLIER = {"k": 1e3, "thousand": 1e3, "m": 1e6, "million": 1e6, "lakh": 1e5, 
 USERS = re.compile(
     NUM + r"\s*\+?\s*(?:[a-z][a-z-]*\s+){0,2}?"
     r"(users|customers|visitors|shoppers|members|students|employees|people|subscribers|"
-    r"players|patients|drivers|riders|learners)",
+    r"players|patients|drivers|riders|learners|analysts|lawyers|attorneys|doctors|nurses|"
+    r"clinicians|teachers|clerks|technicians|staff)\b",
     FLAGS,
 )
 RATE = re.compile(
@@ -38,6 +48,13 @@ RATE = re.compile(
     FLAGS,
 )
 RPS = re.compile(NUM + r"\s*(rps|qps|tps)\b", FLAGS)
+# People arriving within a short window: "50,000 people arrive in the first minute".
+# Each arrival counts as one request in that window.
+ARRIVALS = re.compile(
+    NUM + r"\s*(?:people|users|visitors|buyers|customers|fans|shoppers)\s+"
+    r"(?:[a-z]+\s+){0,3}?(?:in|within) (?:the first |one |a |the same )?(second|minute|hour)\b",
+    FLAGS,
+)
 # Events arriving continuously, as opposed to requests waiting for an answer. From
 # STREAM_RATE events a second on, they belong in a stream even if the brief never says so.
 EVENT_RATE = re.compile(
@@ -88,9 +105,18 @@ REGIONS = [
     ("us-east", r"\b(us|usa|u\.s\.|united states|america|north america|east coast|new york)\b"),
 ]
 
+# Places a brief may name that have no region in Clarchy (regions.yaml).
+UNOFFERED_PLACE = re.compile(
+    r"\b(canada|canadian|toronto|montreal|vancouver|brazil|brazilian|s[aã]o paulo|mexico|"
+    r"argentina|chile|colombia|peru|latin america|south america|japan|japanese|tokyo|"
+    r"osaka|korea|seoul|china|chinese|hong kong|taiwan|south africa|africa|nigeria|kenya|"
+    r"egypt|uae|united arab emirates|dubai|saudi arabia|qatar|israel|middle east)\b",
+    FLAGS,
+)
+
 NEEDS = {
     "web": r"\b(web ?sites?|web apps?|web portal|front[- ]?end|single[- ]page|landing pages?|"
-    r"browsers?|dashboards?)\b",
+    r"browsers?|dashboards?|(?:the|our|a) site|online (?:shop|store)|e-?commerce|storefront)\b",
     "devices": r"\b(devices?|sensors?|iot|vehicles?|vans?|trucks?|machines?|meters?)\b",
     "mobile": r"\b(mobile apps?|ios|android|react native|flutter|smartphones?)\b",
     "api": r"\b(apis?|rest|graphql|backend|endpoints?|webhooks?|partners? integrat\w*)\b",
@@ -118,14 +144,17 @@ NEEDS = {
     r"prompt management|prompt versions?|evals?|evaluations?|token (?:usage|costs?)|"
     r"hallucinat\w*)\b",
     "guardrails": r"\b(guardrails?|content safety|content filter\w*|prompt injection|"
-    r"jailbreak\w*|toxic\w*|harmful content|pii|personal data|redact\w*)\b",
+    r"jailbreak\w*|toxic\w*|harmful content|pii|personal data|redact\w*|"
+    r"refus\w* to (?:answer|give|reply)|answers? it cannot support)\b",
     "access": r"\b(iam|access control|least privilege|role[- ]based|rbac|access reviews?|"
+    r"(?:visible|available) only to|(?:who are|people|users) allowed to see|"
     r"cloud architects?|platform team|grants? access|access requests?|privileged access|"
     r"permissions?)\b",
     "audit": r"\b(audit\w*|traceab\w*|who did what|sox|change logs?)\b",
     "encryption": r"\b(encrypt\w*|kms|customer[- ]managed keys|own keys|byok|hsm)\b",
     "backup": r"\b(backups?|disaster recovery|point[- ]in[- ]time|restores?|rpo|rto)\b",
     "archive": r"\b(archiv\w*|glacier|cold storage|retention|retain\w*|"
+    r"(?:kept|keep|stored|store) (?:[a-z]+ ){0,2}?for (?:up to |at least )?\d+ (?:years?|months?)|"
     r"records? (?:management|keeping))\b",
     "devenv": r"\b(codespaces|dev ?containers?|cloud (?:ide|workstations?)|"
     r"dev(?:elopment)? environments?)\b",
@@ -134,11 +163,15 @@ NEEDS = {
     "search": r"\b(full[- ]text|keyword search|search (?:by keyword|box|bar|index)|"
     r"(?:users?|customers?|engineers?|staff|people|visitors|shoppers|agents?) (?:can )?"
     r"search(?:es)?|searchable|typo[- ]toleran\w*|fuzzy (?:search|match\w*)|faceted|"
-    r"autocomplete|elasticsearch|opensearch|kibana)\b",
+    r"autocomplete|elasticsearch|opensearch|kibana|"
+    r"search(?:es|ing)? (?:[a-z']+ ){0,3}?by (?:ingredient|keyword|name|title|tag|category|"
+    r"author|brand|price|location)s?)\b",
     "vector": r"\b(rag|retrieval|semantic search|embeddings?|vectors?|knowledge base|"
-    r"(?:our|company|internal|policy) (?:docs|documents|documentation|wiki))\b",
+    r"(?:our|company|internal|policy) (?:docs|documents|documentation|wiki)|"
+    r"answers? (?:drawn|grounded|based|sourced) (?:from|on|in)|with citations|"
+    r"cit(?:es?|ing) the (?:documents|sources)|cite (?:its|their) sources)\b",
     "jobs": r"\b(background|asynchronous|async|queues?|jobs?|thumbnails?|transcod\w*|"
-    r"notifications?|reminders?|sms|batch processing|retries|retry|"
+    r"notifications?|reminders?|sms|batch processing|retries|retry|retrying|"
     r"(?:send|sends|sending) (?:an? )?e-?mails?)\b",
     "events": r"\b(event[- ]driven|webhooks?|pub/?sub|publish\w*|subscrib\w*|"
     r"integrations? with|notify other)\b",
@@ -148,8 +181,11 @@ NEEDS = {
     r"(?:analytics|events|data|processing|tracking)|telemetry|clickstream|iot|sensors?|"
     r"kafka|kinesis)\b",
     "analytics": r"\b(analytics|business intelligence|bi tools?|bi\b|data warehouse|"
+    r"warehouses?(?=[^.\n]{0,60}\b(?:sql|quer\w*|dashboards?|reports?)\b)|"
     r"insights|kpis?|reports? in (?:our|the) bi)\b",
     "etl": r"\b(etl|data pipelines?|transform(?:s|ations)? (?:the )?data|nightly|"
+    r"every night|each night|overnight|extract,? transform|"
+    r"(?:clean|transform)\w* (?:them|it|the data) and load|"
     r"data cleaning|aggregat\w+)\b",
     "containers": r"\b(containers?|containeri[sz]\w*|docker|microservices?|long[- ]running|"
     r"websockets?|streaming responses|streams? back|existing (?:app|application|service))\b",
@@ -177,8 +213,9 @@ def _sentences(text: str) -> list[tuple[int, int]]:
 
 @dataclass
 class Reading:
-    text: str
+    text: str  # what patterns are matched against: the document with wrapped lines joined
     spans: list[tuple[int, int]]
+    original: str | None = None  # the document itself, which quotes are cut from
 
     def quote(self, match: re.Match) -> str:
         """The exact sentence around a match, trimmed to about 160 characters."""
@@ -188,9 +225,17 @@ class Reading:
                 start, end = s, e
                 break
         if end - start > 180:
-            start = max(match.start() - 70, start)
-            end = min(match.end() + 70, end)
-        return self.text[start:end].strip(" \t,;:-•*")
+            first, last = start, end
+            start = max(match.start() - 70, first)
+            end = min(match.end() + 70, last)
+            # Begin and end on whole words: never inside the words around the match.
+            if start > first and not self.text[start - 1].isspace():
+                space = self.text.find(" ", start, match.start())
+                start = space + 1 if space != -1 else match.start()
+            if end < last and not self.text[end].isspace():
+                space = self.text.rfind(" ", match.end(), end)
+                end = space if space != -1 else match.end()
+        return (self.original or self.text)[start:end].strip(" \t,;:-•*")
 
     def find(self, pattern: str | re.Pattern, limit: int = 2) -> tuple[list[str], list[str]]:
         """Up to `limit` quotes and the matched words. Quotes come from the sentences with
@@ -286,6 +331,11 @@ def _read_requirements(r: Reading, plan: RulesPlan) -> Requirements:
         # A daily figure says nothing about peaks: assume peaks at 3x the average.
         rates.append(value / divisor if divisor else value / 86400 * 3)
     rates += [_number(m.group(1), m.group(2)) for m in RPS.finditer(text)]
+    window = {"second": 1, "minute": 60, "hour": 3600}
+    rates += [
+        _number(m.group(1), m.group(2)) / window[m.group(3).lower()]
+        for m in ARRIVALS.finditer(text)
+    ]
     if rates:
         req["peak_rps"] = round(max(rates), 2)
         plan.found.append(f"{req['peak_rps']:g} requests/second at peak")
@@ -356,17 +406,38 @@ def _read_requirements(r: Reading, plan: RulesPlan) -> Requirements:
             plan.found.append(f"region near {m.group(0)}")
             break
     else:
-        plan.assumptions.append("No region was mentioned, so the design uses US East.")
-        plan.open_questions.append(
-            "Where are most users, and must data stay in a particular country?"
-        )
+        place = UNOFFERED_PLACE.search(text)
+        if place:
+            where = place.group(0)
+            where = where.upper() if where.lower() == "uae" else where.title()
+            plan.assumptions.append(
+                f"Clarchy has no region in or near {where}, so the design uses US East."
+            )
+            plan.open_questions.append(
+                f"Which cloud region should it use, and must data stay in {where}?"
+            )
+        else:
+            plan.assumptions.append("No region was mentioned, so the design uses US East.")
+            plan.open_questions.append(
+                "Where are most users, and must data stay in a particular country?"
+            )
 
     if "users" not in req:
         plan.assumptions.append(
-            "No user numbers were given, so the design is sized for about 10,000 monthly users."
+            "No user numbers were given, so the design is sized for about "
+            f"{DEFAULT_USERS:,} monthly users."
         )
         plan.open_questions.append(
             "How many people will use it each month, and what does peak traffic look like?"
+        )
+    elif "peak_rps" not in req:
+        plan.assumptions.append(
+            "No peak traffic was given, so the design assumes about "
+            f"{REQUESTS_PER_USER_MONTH} requests per user a month."
+        )
+    if "data_gb" not in req and "data_growth_gb_per_month" not in req:
+        plan.assumptions.append(
+            f"No data volume was given, so storage is sized for about {DEFAULT_DATA_GB} GB."
         )
     if "monthly_budget_usd" not in req:
         plan.open_questions.append("Is there a monthly budget the design must fit?")
@@ -388,8 +459,34 @@ def _read_requirements(r: Reading, plan: RulesPlan) -> Requirements:
     return Requirements(**req)
 
 
+LIST_ITEM = re.compile(r"^\s*(?:[-*•#>|]|\d+[.)]\s)")
+
+
+def unwrap(text: str) -> str:
+    """The text with the line breaks a document wrapped mid-sentence turned into spaces,
+    so patterns of several words match across them. A break is joined when the line
+    before it is long (wrapped prose, not a title), doesn't end a sentence and isn't a
+    list item, and the next line is neither blank nor a list item. Every other character
+    stays where it was, so quotes can be cut from the original text."""
+    lines = text.split("\n")
+    joined = []
+    for prev, line in zip(lines, lines[1:], strict=False):
+        joined.append(
+            len(prev.strip()) >= 50
+            and not prev.rstrip().endswith((".", "!", "?", ":"))
+            and not LIST_ITEM.match(prev)
+            and bool(line.strip())
+            and not LIST_ITEM.match(line)
+        )
+    out = lines[0] if lines else ""
+    for join, line in zip(joined, lines[1:], strict=True):
+        out += (" " if join else "\n") + line
+    return out
+
+
 def analyse(text: str) -> RulesPlan:
-    reading = Reading(text, _sentences(text))
+    original, text = text, unwrap(text)
+    reading = Reading(text, _sentences(text), original)
     name, summary = _title_and_summary(text)
     plan = RulesPlan(name=name, summary=summary, requirements=Requirements())
     plan.requirements = _read_requirements(reading, plan)
@@ -544,9 +641,11 @@ class _Draft:
 
     def __post_init__(self) -> None:
         self.need, self.req = self.plan.needs, self.plan.requirements
-        self.users = self.req.users or 10_000
+        self.users = self.req.users or DEFAULT_USERS
         self.peak = self.req.peak_rps
-        self.requests_month = int(self.peak * 86400 * 30 * 0.3) if self.peak else self.users * 600
+        self.requests_month = (
+            int(self.peak * 86400 * 30 * 0.3) if self.peak else self.users * REQUESTS_PER_USER_MONTH
+        )
         self.ha = float(self.req.availability_target) >= 99.9
 
     def say(self, key: str, default: str, limit: int = 2) -> str:
@@ -669,6 +768,7 @@ def _add_edge(d: _Draft) -> None:
                 capability="object-storage",
                 label="Front-end assets",
                 rationale="Static front-end files need no servers; the CDN reads them privately.",
+                evidence=need["web"][:1],
                 sizing={"storage_gb": 2},
             )
             link("cdn", "site")
@@ -783,7 +883,7 @@ def _add_data_stores(d: _Draft) -> None:
             "they belong in a relational database"
             + (", replicated across zones for the availability target." if ha else "."),
             evidence=need["relational"][:2],
-            sizing={"storage_gb": max(20, req.data_gb or 20), "multi_az": ha},
+            sizing={"storage_gb": max(20, req.data_gb or DEFAULT_DATA_GB), "multi_az": ha},
         )
         stores.append("db")
     if "keyvalue" in need or ("relational" not in need and compute == "serverless-function"):
@@ -799,7 +899,7 @@ def _add_data_stores(d: _Draft) -> None:
                 "the functions and costs nothing when idle."
             ),
             evidence=need.get("keyvalue", [])[:1],
-            sizing={"storage_gb": max(5, (req.data_gb or 20) // 4)},
+            sizing={"storage_gb": max(5, (req.data_gb or DEFAULT_DATA_GB) // 4)},
         )
         stores.append("kv")
     if "cache" in need or (users >= 100_000 and compute != "serverless-function"):
@@ -848,7 +948,7 @@ def _add_data_stores(d: _Draft) -> None:
             rationale=f"Indexes the data for {say('search', 'full-text search')}, ranked and "
             "filtered in ways a database query can't.",
             evidence=need["search"][:1],
-            sizing={"storage_gb": max(1, (req.data_gb or 20) // 4)},
+            sizing={"storage_gb": max(1, (req.data_gb or DEFAULT_DATA_GB) // 4)},
         )
         link("app", "search", "index + query")
     for store in stores:
@@ -931,6 +1031,7 @@ def _add_ai(d: _Draft) -> None:
                 capability="object-storage",
                 label="Source documents",
                 rationale="Holds the documents the assistant answers from.",
+                evidence=(need.get("files") or need["vector"])[:1],
             )
             add(
                 id="indexer",
@@ -938,6 +1039,7 @@ def _add_ai(d: _Draft) -> None:
                 label="Document indexing",
                 rationale="Splits new documents into chunks and indexes their embeddings when "
                 "they change.",
+                evidence=need["vector"][:1],
             )
             link(caller, "knowledge", "retrieve")
             link("docs", "indexer", "on upload")
@@ -984,6 +1086,7 @@ def _add_background_work(d: _Draft) -> None:
             label="Background workers",
             rationale="Processes queued work separately from the API, so heavy tasks never slow "
             "users down.",
+            evidence=(need.get("jobs") or need.get("workflow") or need.get("events") or [])[:1],
         )
         link("workflow" if "workflow" in need else "queue", "workers")
         for store in [s for s in stores if s != "cache"][:2]:
@@ -1023,6 +1126,7 @@ def _add_data_platform(d: _Draft) -> None:
             capability="object-storage",
             label="Data lake",
             rationale="Cheap, durable storage for raw and curated data.",
+            evidence=(need.get("stream") or need.get("etl") or need.get("analytics") or [])[:1],
             sizing={"storage_gb": max(100, (req.data_gb or 100) * 2)},
         )
         link("stream" if "stream" in need else "app", "lake", "raw")

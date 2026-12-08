@@ -23,6 +23,13 @@ _ID = re.compile(r"^[a-z][a-z0-9-]*$")
 SizingValue = int | float | str | bool
 
 
+# What a design is sized and priced for when the requirements don't say.
+DEFAULT_USERS = 10_000
+DEFAULT_DATA_GB = 20
+# Requests a month per user when no peak traffic is given.
+REQUESTS_PER_USER_MONTH = 600
+
+
 class Requirements(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

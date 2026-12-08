@@ -28,4 +28,4 @@ needs:
   - need: Claim files are kept for 7 years
     quote: Claim files and agent recommendations must be kept for 7 years
     capabilities: [archive-storage]
-missing: [data]
+missing: [traffic, data]

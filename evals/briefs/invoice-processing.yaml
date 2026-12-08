@@ -1,0 +1,28 @@
+title: Supplier invoice processing
+sample: invoice-processing
+needs:
+  - need: Uploaded invoice PDFs are stored
+    quote: Invoices are uploaded as they arrive
+    capabilities: [object-storage]
+  - need: A model reads each invoice
+    quote: reads each PDF with OCR and a large language model
+    capabilities: [llm-inference]
+  - need: The pipeline scales to zero between bursts
+    quote: the pipeline should scale to zero in between
+    capabilities: [serverless-function, event-autoscaling]
+  - need: Multi-step approval workflow
+    quote: a multi-step approval workflow
+    capabilities: [workflow]
+  - need: Finance employees sign in to a dashboard
+    quote: 300 finance employees in the UK and Ireland use a web dashboard
+    capabilities: [identity]
+  - need: Invoices and the audit trail are kept for 10 years
+    quote: must be kept for 10 years
+    capabilities: [archive-storage]
+  - need: The audit trail of every change
+    quote: the audit trail of every change
+    capabilities: [audit-logging]
+  - need: Personal data on invoices is protected
+    quote: Personal data on invoices, such as names and bank details, must be protected
+    capabilities: [key-management, ai-guardrails]
+missing: [availability]

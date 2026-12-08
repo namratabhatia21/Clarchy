@@ -1,0 +1,32 @@
+title: Fleet telemetry platform
+sample: fleet-telemetry
+needs:
+  - need: Telemetry arrives as a stream
+    quote: about 800 events per second in total
+    capabilities: [stream]
+  - need: Everything runs on Kubernetes
+    quote: runs everything on Kubernetes
+    capabilities: [kubernetes]
+  - need: Workers scale with KEDA on queue length
+    quote: should scale with KEDA based on queue length
+    capabilities: [event-autoscaling]
+  - need: Raw telemetry lands in a data lake
+    quote: Raw telemetry lands in a data lake
+    capabilities: [object-storage]
+  - need: Nightly aggregation jobs
+    quote: nightly jobs aggregate it
+    capabilities: [batch-etl, workflow]
+  - need: Reports in a BI tool read aggregated data
+    quote: fuel and maintenance reports in our BI tool
+    capabilities: [data-warehouse]
+  - need: Alerts are published as events for other systems
+    quote: Alerts (harsh braking, engine faults) are published as events
+    capabilities: [event-bus]
+  - need: Telemetry is archived for 2 years
+    quote: archived for 2 years
+    capabilities: [archive-storage]
+  - need: Deploys with GitOps (Argo CD)
+    quote: deploys with GitOps (Argo CD)
+    capabilities: [cd-deploy]
+# The vans are counted, but not the people who use the dashboard.
+missing: [users, budget]

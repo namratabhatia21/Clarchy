@@ -1,6 +1,7 @@
 """Open-source models for the planner, through any OpenAI-compatible chat endpoint.
 
     Hugging Face Inference Providers   https://router.huggingface.co/v1   (HF_TOKEN)
+    Mistral (La Plateforme)            https://api.mistral.ai/v1          (MISTRAL_API_KEY)
     Ollama on your machine             http://localhost:11434/v1
     vLLM, LM Studio, llama.cpp server  their /v1 endpoint
 
@@ -27,6 +28,8 @@ from clarchy.planner.llm import LLMError
 
 HUGGING_FACE_URL = "https://router.huggingface.co/v1"
 HUGGING_FACE_MODEL = "Qwen/Qwen2.5-72B-Instruct"
+MISTRAL_URL = "https://api.mistral.ai/v1"
+MISTRAL_MODEL = "mistral-large-latest"
 OLLAMA_URL = "http://localhost:11434/v1"
 OLLAMA_MODEL = "qwen2.5:7b"
 MAX_OUTPUT_TOKENS = 6000
@@ -144,7 +147,12 @@ def from_chat(data: dict[str, Any]) -> dict[str, Any]:
     if any(b["type"] == "tool_use" for b in blocks):
         stop = "tool_use"
     else:
-        stop = {"length": "max_tokens", "content_filter": "refusal"}.get(finish, "end_turn")
+        # Mistral's API also has the finish reason "model_length"; it is treated like "length".
+        stop = {
+            "length": "max_tokens",
+            "model_length": "max_tokens",
+            "content_filter": "refusal",
+        }.get(finish, "end_turn")
     return {"content": blocks, "stop_reason": stop}
 
 

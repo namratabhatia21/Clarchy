@@ -7,6 +7,7 @@ const Plan = (() => {
   const { $, el, fill, api } = CA;
   const DRAFT_KEY = "clarchy.plan-draft";
   const HF_KEY = "clarchy.hf";
+  const MISTRAL_KEY = "clarchy.mistral";
   const STAGE_ORDER = ["read", "understand", "design", "security", "toolchain", "workflows", "map"];
   const STAGE_TITLES = {
     read: "Read the requirements",
@@ -207,6 +208,13 @@ const Plan = (() => {
     };
   }
 
+  function mistralSettings() {
+    return {
+      token: $("mistral-token").value.trim(),
+      model: $("mistral-model").value.trim() || CA.MISTRAL_DEFAULT_MODEL,
+    };
+  }
+
   // Plan again with answers to the open questions (and corrections to assumptions),
   // keeping the answers already given so each round builds on the last.
   function replan(answers) {
@@ -236,7 +244,7 @@ const Plan = (() => {
   async function start({ text, file, sampleId, label, answers = [], baseLabel = null, saveCopy = false }) {
     if (run.active) return;
     const mode = $("mode").value;
-    const replay = Boolean(sampleId) && CA.hasRecordedRun(sampleId) && mode !== "hf" && !answers.length;
+    const replay = Boolean(sampleId) && CA.hasRecordedRun(sampleId) && mode === "rules" && !answers.length;
     if (!replay) {
       if (!file && (!text || text.trim().length < 20)) {
         showError("Describe your app in a sentence or two, or attach a requirements document.");
@@ -246,6 +254,11 @@ const Plan = (() => {
       if (mode === "hf" && !hfSettings().token && !hfSettings().base_url) {
         showError("Paste a Hugging Face access token to use an open-source model, or choose the rule-based planner.");
         $("hf-token").focus();
+        return;
+      }
+      if (mode === "mistral" && !mistralSettings().token) {
+        showError("Paste a Mistral API key to use a Mistral model, or choose the rule-based planner.");
+        $("mistral-token").focus();
         return;
       }
     }
@@ -269,6 +282,7 @@ const Plan = (() => {
         text, file, mode, region: $("region").value,
         sampleId: replay ? sampleId : null,
         hf: mode === "hf" ? hfSettings() : null,
+        mistral: mode === "mistral" ? mistralSettings() : null,
         answers,
       }, onEvent);
     } finally {
@@ -319,23 +333,34 @@ const Plan = (() => {
       }
       return;
     }
-    // In the browser: the rule-based planner always, or an open-source model through
-    // Hugging Face with the visitor's own token.
+    // In the browser: the rule-based planner always, or a model through Hugging Face or
+    // Mistral with the visitor's own token.
     fill(select,
       el("option", { value: "rules", text: "Rule-based, in your browser" }),
-      el("option", { value: "hf", text: "Open-source model (Hugging Face)" }));
+      el("option", { value: "hf", text: "Open-source model (Hugging Face)" }),
+      el("option", { value: "mistral", text: "Mistral (La Plateforme)" }));
     let token = "";
     try { token = sessionStorage.getItem(HF_KEY) || ""; } catch { /* optional */ }
     const saved = CA.recall(HF_KEY) || {};
     $("hf-token").value = token;
     $("hf-model").value = saved.model || CA.HF_DEFAULT_MODEL;
-    const toggle = () => { $("hf-settings").hidden = select.value !== "hf"; };
+    let key = "";
+    try { key = sessionStorage.getItem(MISTRAL_KEY) || ""; } catch { /* optional */ }
+    const savedMistral = CA.recall(MISTRAL_KEY) || {};
+    $("mistral-token").value = key;
+    $("mistral-model").value = savedMistral.model || CA.MISTRAL_DEFAULT_MODEL;
+    $("mistral-token").addEventListener("change", () => { try { sessionStorage.setItem(MISTRAL_KEY, $("mistral-token").value.trim()); } catch { /* optional */ } });
+    $("mistral-model").addEventListener("change", () => { savedMistral.model = $("mistral-model").value.trim(); CA.store(MISTRAL_KEY, savedMistral); });
+    const toggle = () => {
+      $("hf-settings").hidden = select.value !== "hf";
+      $("mistral-settings").hidden = select.value !== "mistral";
+    };
     select.addEventListener("change", () => { toggle(); CA.store(HF_KEY, { ...saved, mode: select.value }); });
     $("hf-token").addEventListener("change", () => { try { sessionStorage.setItem(HF_KEY, $("hf-token").value.trim()); } catch { /* optional */ } });
     $("hf-model").addEventListener("change", () => { saved.model = $("hf-model").value.trim(); CA.store(HF_KEY, saved); });
     $("hf-endpoint").value = saved.base_url || "";
     $("hf-endpoint").addEventListener("change", () => { saved.base_url = $("hf-endpoint").value.trim(); CA.store(HF_KEY, saved); });
-    if (saved.mode === "hf") select.value = "hf";
+    if (saved.mode === "hf" || saved.mode === "mistral") select.value = saved.mode;
     toggle();
   }
 

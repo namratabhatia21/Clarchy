@@ -7,7 +7,9 @@ the case's provider and compares the services:
 
 - recall: how many of the reference's services the design has (the main score);
 - precision: how many of the design's services the reference has. The build-and-deploy
-  toolchain is left out, because reference diagrams rarely draw it.
+  toolchain is left out, because reference diagrams rarely draw it. So are the parts
+  Clarchy adds to every design on purpose (the security baseline, backups and DNS) when
+  the reference doesn't show them: the report lists those separately.
 
 An expected service may list equivalents ("Amazon Aurora | Amazon RDS"): any one counts.
 Names are compared by their words, without "Amazon", "AWS", case, words such as
@@ -28,6 +30,10 @@ import yaml
 
 from clarchy import catalog
 from clarchy.mapping import map_to_provider
+
+# Parts Clarchy adds on purpose that reference diagrams often leave out: the security
+# baseline (ADR 0017), backups and DNS. Not counted against precision.
+ON_PURPOSE = {"waf", "secrets", "key-management", "audit-logging", "monitoring", "backup", "dns"}
 
 _PREFIX = re.compile(r"^(amazon|aws|azure|google cloud|microsoft)\s+", re.I)
 
@@ -95,6 +101,7 @@ class Result:
     found: list[str] = field(default_factory=list)  # expected services the design has
     missing: list[str] = field(default_factory=list)  # expected services it lacks
     extra: list[str] = field(default_factory=list)  # services the reference doesn't show
+    on_purpose: list[str] = field(default_factory=list)  # of those, ones added on purpose
 
     @property
     def recall(self) -> float:
@@ -102,12 +109,13 @@ class Result:
 
     @property
     def precision(self) -> float:
-        used = len(self.services)
+        used = len(self.services) - len(self.on_purpose)
         return (used - len(self.extra)) / used if used else 0.0
 
 
-def score(case: Case, services: list[str]) -> Result:
-    """Compare a design's services with the case's reference services."""
+def score(case: Case, services: list[str], on_purpose: frozenset[str] = frozenset()) -> Result:
+    """Compare a design's services with the case's reference services. `on_purpose` names
+    the design's services that Clarchy adds to every design (see ON_PURPOSE)."""
     result = Result(case, services)
     used: set[str] = set()
     for options in case.expected:
@@ -124,18 +132,25 @@ def score(case: Case, services: list[str]) -> Result:
             used.add(hit)
         else:
             result.missing.append(" | ".join(options))
-    result.extra = [s for s in services if s not in used]
+    unmatched = [s for s in services if s not in used]
+    result.on_purpose = [s for s in unmatched if s in on_purpose]
+    result.extra = [s for s in unmatched if s not in on_purpose]
     return result
 
 
 def design_services(spec, provider: str) -> list[str]:
     """The services a design uses on one provider, toolchain and clients left out."""
+    return list(_services(spec, provider))
+
+
+def _services(spec, provider: str) -> dict[str, str]:
+    """Service -> capability, in design order, toolchain and clients left out."""
     arch = map_to_provider(spec, provider)
-    seen: dict[str, None] = {}
+    seen: dict[str, str] = {}
     for m in arch.components:
         if m.choice and m.component.tier != "delivery":
-            seen.setdefault(m.choice.service)
-    return list(seen)
+            seen.setdefault(m.choice.service, m.component.capability)
+    return seen
 
 
 def plan(brief: str, llm=None):
@@ -152,14 +167,19 @@ def load_cases(folder: str | Path) -> list[Case]:
 
 
 def run(cases: list[Case], llm=None) -> list[Result]:
-    return [score(c, design_services(plan(c.brief, llm), c.provider)) for c in cases]
+    results = []
+    for case in cases:
+        services = _services(plan(case.brief, llm), case.provider)
+        on_purpose = frozenset(s for s, cap in services.items() if cap in ON_PURPOSE)
+        results.append(score(case, list(services), on_purpose))
+    return results
 
 
 def totals(results: list[Result]) -> tuple[float, float]:
     """(recall, precision) over every case together."""
     found = sum(len(r.found) for r in results)
     expected = found + sum(len(r.missing) for r in results)
-    used = sum(len(r.services) for r in results)
+    used = sum(len(r.services) - len(r.on_purpose) for r in results)
     extra = sum(len(r.extra) for r in results)
     return (found / expected if expected else 0.0, (used - extra) / used if used else 0.0)
 
@@ -173,15 +193,18 @@ def report(results: list[Result], how: str) -> str:
         f"{len(results)} cases, planned by the {how}. "
         f"**Recall {recall:.0%}** (reference services the design has), "
         f"**precision {precision:.0%}** (design services the reference shows; "
-        "build-and-deploy tools left out).",
+        "build-and-deploy tools, and parts added to every design on purpose, left out).",
         "",
-        "| Case | Recall | Precision | Missing | Not in the reference |",
-        "|---|---|---|---|---|",
+        "| Case | Recall | Precision | Missing | Not in the reference | Added on purpose |",
+        "|---|---|---|---|---|---|",
     ]
     for r in results:
         title = f"[{r.case.title}]({r.case.source})"
         # Equivalents are written "A | B"; a bare "|" would split the table's cells.
         missing = ", ".join(m.replace("|", "or") for m in r.missing) or "-"
         extra = ", ".join(r.extra) or "-"
-        lines.append(f"| {title} | {r.recall:.0%} | {r.precision:.0%} | {missing} | {extra} |")
+        on_purpose = ", ".join(r.on_purpose) or "-"
+        lines.append(
+            f"| {title} | {r.recall:.0%} | {r.precision:.0%} | {missing} | {extra} | {on_purpose} |"
+        )
     return "\n".join(lines) + "\n"

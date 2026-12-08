@@ -1,4 +1,4 @@
-.PHONY: install test lint format examples eval check prices site
+.PHONY: install test lint format examples eval quality check prices site
 
 install:
 	pip install -e ".[dev]"
@@ -21,6 +21,10 @@ examples:
 # Compares the rule-based planner's designs with AWS reference architectures (evals/aws).
 eval:
 	clarchy eval evals/aws --rules --report evals/aws/REPORT.md
+
+# Scores the rule-based planner's designs of evals/briefs (docs/EVALS.md).
+quality:
+	clarchy quality evals/briefs --rules --report evals/briefs/REPORT.md
 
 check: lint test
 

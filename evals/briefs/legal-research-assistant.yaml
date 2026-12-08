@@ -1,0 +1,28 @@
+title: Legal research assistant
+brief: |
+  A research assistant for a law firm in France. About 200 lawyers ask questions
+  in a chat window and get answers drawn from the firm's 30,000 past opinions and
+  contracts, each answer citing the documents it used. Lawyers sign in with the
+  firm's Microsoft accounts. Client documents must never leave the EU, every
+  question and answer is logged for the firm's compliance team, and the assistant
+  must refuse to give answers it cannot support with a source.
+needs:
+  - need: Answers drawn from the firm's documents with citations (RAG)
+    quote: answers drawn from the firm's 30,000 past opinions and contracts
+    capabilities: [vector-search]
+  - need: A model writes the answers
+    quote: ask questions in a chat window
+    capabilities: [llm-inference]
+  - need: The documents are stored
+    quote: 30,000 past opinions and contracts
+    capabilities: [object-storage]
+  - need: Lawyers sign in with Microsoft accounts
+    quote: Lawyers sign in with the firm's Microsoft accounts
+    capabilities: [identity]
+  - need: Every question and answer is logged
+    quote: every question and answer is logged
+    capabilities: [audit-logging, llm-observability]
+  - need: Unsupported answers are refused
+    quote: must refuse to give answers it cannot support with a source
+    capabilities: [ai-guardrails]
+missing: [traffic, availability, budget, data]

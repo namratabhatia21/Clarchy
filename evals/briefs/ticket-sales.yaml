@@ -1,0 +1,25 @@
+title: Concert ticket sales with sale-day spikes
+brief: |
+  We sell tickets for concerts in Brazil. When a big show goes on sale, up to
+  50,000 people arrive in the first minute, and the rest of the month is quiet.
+  Buyers wait in a virtual queue so the checkout isn't overwhelmed, pay through
+  our payment provider, and get their ticket as a PDF by email a few minutes later.
+  Bots that buy tickets in bulk must be blocked. Orders are stored for 5 years.
+  The site must stay up during a sale: 99.95% availability.
+needs:
+  - need: Buyers wait in a virtual queue
+    quote: Buyers wait in a virtual queue
+    capabilities: [message-queue]
+  - need: Tickets are made and emailed after the purchase
+    quote: get their ticket as a PDF by email a few minutes later
+    capabilities: [serverless-function, workflow, message-queue]
+  - need: Orders are stored
+    quote: Orders are stored for 5 years
+    capabilities: [relational-db, key-value-db]
+  - need: Bots are blocked
+    quote: Bots that buy tickets in bulk must be blocked
+    capabilities: [waf]
+  - need: Static pages absorb the spike
+    quote: up to 50,000 people arrive in the first minute
+    capabilities: [cdn]
+missing: [budget, data]

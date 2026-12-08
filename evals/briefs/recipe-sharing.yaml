@@ -1,0 +1,19 @@
+title: Recipe sharing app (few facts)
+brief: |
+  A mobile app where home cooks post their recipes with photos, search other
+  people's recipes by ingredient and save the ones they like to a favourites list.
+  People sign in with their email address.
+needs:
+  - need: People sign in
+    quote: People sign in with their email address
+    capabilities: [identity]
+  - need: Recipe photos are stored
+    quote: post their recipes with photos
+    capabilities: [object-storage]
+  - need: Recipes can be searched by ingredient
+    quote: search other people's recipes by ingredient
+    capabilities: [search]
+  - need: Recipes and favourites are stored
+    quote: save the ones they like to a favourites list
+    capabilities: [relational-db, key-value-db]
+missing: [users, traffic, data, region, availability, budget]

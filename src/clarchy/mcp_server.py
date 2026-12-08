@@ -1,6 +1,6 @@
 """Clarchy as an MCP server.
 
-    clarchy mcp                       # stdio, for Claude Desktop / Claude Code
+    clarchy mcp                       # stdio, for Claude Desktop and other MCP clients
     clarchy mcp --transport streamable-http --port 8765
 
 Any MCP client can then list capabilities and patterns, search equivalent services across

@@ -51,7 +51,7 @@ ai-coding-assistant:
   tier: delivery
   category: devtools
   stage: code
-  description: AI pair programming in the editor and in code review, licensed per developer (for example GitHub Copilot or Claude Code).
+  description: AI pair programming in the editor and in code review, licensed per developer (for example GitHub Copilot or Cursor).
 
 # --- Serve ------------------------------------------------------------------------
 dns:

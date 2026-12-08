@@ -38,7 +38,7 @@ The first public release.
 - Policy checklists for the EU AI Act, GDPR, the OWASP Top 10 for LLM applications, the
   NIST AI RMF, ISO/IEC 42001, ISO/IEC 27001, HIPAA, PCI DSS, SOX and India's DPDP Act.
 - A command-line tool (`clarchy plan`, `serve`, `mcp`, `export-site` and more) and an
-  MCP server for Claude Code, Claude Desktop and other MCP clients.
+  MCP server for Claude Desktop and other MCP clients.
 - A static site that plans in the browser with Pyodide (clarchy.com), a single-file
   export for static hosts.
 - Privacy, cookie and terms pages, a feedback form, and accessibility checked with

@@ -158,7 +158,7 @@ NEEDS = {
     r"records? (?:management|keeping))\b",
     "devenv": r"\b(codespaces|dev ?containers?|cloud (?:ide|workstations?)|"
     r"dev(?:elopment)? environments?)\b",
-    "coding_ai": r"\b(copilot|claude code|cursor|amazon q developer|gemini code assist|"
+    "coding_ai": r"\b(copilot|cursor|amazon q developer|gemini code assist|"
     r"ai coding|coding assistants?|ai pair[- ]programm\w*)\b",
     "search": r"\b(full[- ]text|keyword search|search (?:by keyword|box|bar|index)|"
     r"(?:users?|customers?|engineers?|staff|people|visitors|shoppers|agents?) (?:can )?"

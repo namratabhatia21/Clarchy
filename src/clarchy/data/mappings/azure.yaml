@@ -275,7 +275,7 @@ services:
     service: GitHub Copilot
     short: GHC
     fidelity: exact
-    alternatives: [Claude Code, Cursor]
+    alternatives: [Cursor]
     note: Business plan per developer, with IP indemnity and policy controls.
     docs: https://docs.github.com/copilot
   ai-guardrails:

@@ -285,7 +285,7 @@ services:
     short: GCA
     icon: aimachinelearning-512-color
     fidelity: exact
-    alternatives: [GitHub Copilot, Claude Code]
+    alternatives: [GitHub Copilot]
     docs: https://cloud.google.com/gemini/docs/codeassist/overview
   ai-guardrails:
     service: Model Armor

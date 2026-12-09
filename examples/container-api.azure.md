@@ -89,7 +89,7 @@ Always-on containerised web API with a relational database and cache, for steady
 
 ## Estimated cost
 
-About **$1,074 a month** on demand (North Europe list prices as of 2026-12-04; Azure Retail Prices API).
+About **$1,074 a month** on demand (North Europe list prices as of 2026-12-09; Azure Retail Prices API).
 
 | Period | On demand | With commitments |
 |---|---:|---:|

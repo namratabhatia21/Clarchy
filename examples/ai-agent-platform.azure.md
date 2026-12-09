@@ -121,7 +121,7 @@ Tool-using AI agents behind a chat API, with an LLM gateway for model routing an
 
 ## Estimated cost
 
-About **$1,525 a month** on demand (East US list prices as of 2026-12-04; Azure Retail Prices API).
+About **$1,525 a month** on demand (East US list prices as of 2026-12-09; Azure Retail Prices API).
 
 | Period | On demand | With commitments |
 |---|---:|---:|

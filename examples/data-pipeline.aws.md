@@ -79,7 +79,7 @@ Streams application events into a data lake, transforms them on a schedule and s
 
 ## Estimated cost
 
-About **$2,036 a month** on demand (Europe (Frankfurt) list prices as of 2026-12-03; AWS Price List API).
+About **$2,036 a month** on demand (Europe (Frankfurt) list prices as of 2026-12-09; AWS Price List API).
 
 | Period | On demand | With commitments |
 |---|---:|---:|
